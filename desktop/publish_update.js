@@ -26,6 +26,6 @@ const files = {};
   }
 })(SRC, "");
 
-const man = { version: version || new Date().toISOString().slice(0, 16).replace("T", " "), notes: notes || "", files };
+const man = { version: version || fs.readFileSync(path.join(__dirname, "version.txt"), "utf8").trim(), notes: notes || "", files };
 fs.writeFileSync(path.join(repo, "manifest.json"), JSON.stringify(man, null, 1));
 console.log("manifest", man.version, Object.keys(files).length, "files");
