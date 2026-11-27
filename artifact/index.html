@@ -235,17 +235,17 @@ const ARCH=[
  {n:"跑速游擊流",t:["mobi"]},{n:"控場流",t:["ctrl"]},{n:"召喚物流",t:["trap"]}];
 const archOf=name=>{const tg=(AUG[name]||{}).tags||[];return ARCH.filter(a=>a.t.some(t=>tg.includes(t))).slice(0,2);};
 const itemTag=t=>t==="ulthaste"?"cdr":t;
-/* 第一件大裝：從此英雄 OP.GG 出裝候選中挑最符合流派的；沒有符合就用統計核心第一件 */
+/* 第一件大裝：只從此英雄 OP.GG 核心三件裡挑最符合流派的（依核心順序）；都不符合就用核心第一件。
+   第 4～6 件的候選（例如振奮盔甲）不會被拿來當第一件 */
 function firstItem(arches){
   const c=champ();if(!c||!c.core)return null;
   const want=new Set(arches.flatMap(a=>a.t.map(itemTag)));
-  const pool=[];
-  const add=(g,src)=>g&&g.items.forEach(n=>{if(!pool.some(x=>x.n===n))pool.push({n,wr:(g.win+15)/(g.play+30),src});});
-  add(c.core,"核心");(c.fourth||[]).forEach(g=>add(g,"第 4 件"));(c.fifth||[]).forEach(g=>add(g,"第 5 件"));
+  const core=c.core.items;
   let best=null;
-  pool.forEach(x=>{const hit=((ITEMS[x.n]||{}).tags||[]).filter(t=>want.has(t));
-    const sc=hit.length+x.wr;if(hit.length&&(!best||sc>best.sc))best={...x,sc,hit};});
-  return best||{n:c.core.items[0],hit:[],src:"核心"};
+  core.forEach((n,i)=>{const hit=((ITEMS[n]||{}).tags||[]).filter(t=>want.has(t));
+    const sc=hit.length-i*0.6;   // 越前面的核心越優先；要多符合 1 個以上標籤才會跳過前一件
+    if(hit.length&&(!best||sc>best.sc))best={n,sc,hit,src:"核心"};});
+  return best||{n:core[0],hit:[],src:"核心"};
 }
 function followUps(name,arches){
   const want=new Set(arches.flatMap(a=>a.t));
@@ -262,7 +262,7 @@ function renderArch(){
     if(!ar.length){const f=firstItem([]);return`<div class="arch"><div><b>${esc(n)}</b> → <span class="muted">通用型，沒有明確流派</span></div><div class="small">第一件大裝：${f?itemIcon(f.n):"—"}<span class="muted">（照統計核心）</span></div></div>`;}
     const f=firstItem(ar),fu=followUps(n,ar);
     return`<div class="arch"><div><b>${esc(n)}</b> → <span class="fit">${ar.map(a=>a.n).join("／")}</span></div>
-      <div class="small">第一件大裝：${f?itemIcon(f.n):"—"}${f&&f.hit.length?`<span class="muted">（${f.hit.map(t=>TAGZH[t]).join("、")}）</span>`:'<span class="muted">（此英雄的出裝候選裡沒有這類裝備，照統計核心）</span>'}</div>
+      <div class="small">第一件大裝：${f?itemIcon(f.n):"—"}${f&&f.hit.length?`<span class="muted">（${f.hit.map(t=>TAGZH[t]).join("、")}）</span>`:'<span class="muted">（核心三件裡沒有這類裝備，照統計第一件）</span>'}</div>
       <div class="small">後續找：${fu.length?fu.map(x=>`${esc(x)} <span class="muted">${rel(model.adj[x].adj)}</span>`).join("、"):"<span class='muted'>此英雄 OP.GG 沒有同方向的高表現海克斯</span>"}</div></div>`;
   }).join("");
 }
@@ -478,7 +478,7 @@ function renderPlan(){
   });
   const title=n>=2?"出裝（第 3 輪前先買好）":"出裝";
   const p0=S.picks[0],a0=p0?archOf(p0.name):[],f0=p0?firstItem(a0):null;
-  const first=p0&&f0?`<p class="firstbuy">第一件大裝先買 ${itemIcon(f0.n)}<span class="small muted">${!a0.length?`第 1 輪「${esc(p0.name)}」沒有明確流派，照統計核心`:f0.hit.length?`配合第 1 輪「${esc(p0.name)}」的${a0.map(a=>a.n).join("／")}（${f0.hit.map(t=>TAGZH[t]).join("、")}）`:`此英雄的 OP.GG 出裝候選裡沒有${a0.map(a=>a.n).join("／")}的裝備，先照統計核心`}</span></p>`:"";
+  const first=p0&&f0?`<p class="firstbuy">第一件大裝先買 ${itemIcon(f0.n)}<span class="small muted">${!a0.length?`第 1 輪「${esc(p0.name)}」沒有明確流派，照統計核心`:f0.hit.length?`配合第 1 輪「${esc(p0.name)}」的${a0.map(a=>a.n).join("／")}（${f0.hit.map(t=>TAGZH[t]).join("、")}）`:`此英雄的核心三件裡沒有${a0.map(a=>a.n).join("／")}的裝備，先照統計核心`}</span></p>`:"";
   const intro=first+(!n?`<p class="small muted">還沒選海克斯，先照 OP.GG 統計。第 1 輪選完會告訴你第一件大裝，第 2 輪選完定案剩下的出裝。</p>`
     :!has?`<p class="small muted">你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）沒有偵測到魔攻、攻速這類屬性方向，所以出裝維持 OP.GG 統計。</p>`
     :`<p class="small muted">已依你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）調整：${changes.length?changes.map(esc).join("；"):"統計第一的裝備剛好就最契合，沒有更換"}。</p>`);
