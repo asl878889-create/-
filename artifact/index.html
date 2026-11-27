@@ -160,12 +160,43 @@ h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 .alert{border-left:3px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted);font-size:.85rem}
 .alert a{color:var(--accent)}
 @media (max-width:560px){.wish{grid-template-columns:1fr}.tab span{display:none}}
+
+/* ===== 桌面版（置頂小視窗）專用外觀：海克斯金＋深藍 ===== */
+html.desktop{--bg:#070d14;--surface:#0e1823;--fg:#e8e2d0;--muted:#8d9aa6;--line:#2a3a48;
+  --accent:#0ac8b9;--accent-ink:#04201d;--gold:#c8aa6e;--gold-bg:#1e1a10;--silver:#a9b6c3;--prism:#c79bf0;
+  --good-bg:#0d2b2a;--good-fg:#5fe0d3;--warn-bg:#2e2412;--warn-fg:#e6b866;--bad-bg:#2e1515;--bad-fg:#f09a9a;color-scheme:dark}
+html.desktop body{padding:44px 10px 16px;font-size:14px;background:
+  radial-gradient(120% 60% at 50% 0%,#12263a 0%,transparent 60%),var(--bg)}
+html.desktop main{gap:10px}
+html.desktop header,html.desktop .alert,html.desktop .rhint{display:none}
+html.desktop .panel{padding:10px 12px;gap:8px;border-radius:4px;border-color:#3a3220;background:linear-gradient(180deg,#0f1b27,#0b141d)}
+html.desktop h2{font-size:1rem;color:var(--gold);letter-spacing:.04em}
+html.desktop .tabs{gap:4px}
+html.desktop .tab{padding:6px;border-radius:3px;border-color:#3a3220;background:#0b141d}
+html.desktop .tab[aria-selected="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+html.desktop .tab.done{background:#0d2b2a}
+html.desktop .rlist{grid-template-columns:1fr;gap:4px}
+html.desktop .rrow{border-radius:3px;padding:4px 8px 4px 4px;background:#0b141d;border-color:#22303c}
+html.desktop .rrow.go{background:linear-gradient(90deg,#0d2b2a,#0b1a20);border-color:#1f6f68}
+html.desktop .rrow:hover{border-color:var(--gold)}
+html.desktop .chip{padding:4px 12px}
+html.desktop input[type=text]{background:#060b11;border-color:#2a3a48}
+html.desktop ::-webkit-scrollbar{width:8px}
+html.desktop ::-webkit-scrollbar-thumb{background:#3a3220;border-radius:4px}
+html.desktop ::-webkit-scrollbar-track{background:transparent}
+#dtbar{position:fixed;inset:0 0 auto 0;height:34px;display:flex;align-items:center;gap:8px;padding:0 0 0 10px;z-index:10;
+  background:linear-gradient(180deg,#0f1c2a,#0a131c);border-bottom:1px solid #6b5a33;-webkit-app-region:drag;user-select:none}
+#dtbar img{width:20px;height:20px}
+#dtbar .t{font-family:var(--font-display);font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:.9rem}
+#dtbar .s{flex:1;min-width:0;font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dtbar .s.on{color:var(--good-fg)}
+#dtbar button{-webkit-app-region:no-drag;width:38px;height:34px;border:0;background:transparent;color:var(--muted);font-size:14px}
+#dtbar button:hover{background:#1b2a38;color:var(--fg)} #dtbar button.x:hover{background:#a3262a;color:#fff}
 </style>
 
 <main>
   <header>
     <h1>大亂鬥助手</h1>
-    <p id="live" class="small muted" hidden></p>
   </header>
 
   <section class="panel" aria-label="英雄">
@@ -344,7 +375,7 @@ function renderRound(){
      <div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${col===t}">${TIERZH[t]}</button>`).join("")}</div>
      <input type="text" id="aq" placeholder="搜尋海克斯" value="${esc(QUERY)}" autocomplete="off"></div>
    ${p?`<p class="picked">這輪選了 <b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選</button></p>`
-      :`<p class="small muted">畫面上三張卡，選下面排名最前面的那張；三張都是灰色就刷新。點你選的那個會記錄並進到下一輪${r===0?"。小字是流派；「可組 N」代表能和 N 個海克斯產生加乘":""}${r>0?"。標「加乘」的已經把和你前面選的組合算進分數":""}。表上只列這隻英雄抽得到的海克斯。</p>`}
+      :`<p class="small muted rhint">畫面上三張卡，選下面排名最前面的那張；三張都是灰色就刷新。點你選的那個會記錄並進到下一輪${r===0?"。小字是流派；「可組 N」代表能和 N 個海克斯產生加乘":""}${r>0?"。標「加乘」的已經把和你前面選的組合算進分數":""}。表上只列這隻英雄抽得到的海克斯。</p>`}
    <div id="bands" class="bands"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="reset">這把重來</button></div>`;
   renderBands();
@@ -402,6 +433,31 @@ function itemRow(k,g,extra){
   if(!g)return"";const wr=g.play?g.win/g.play:0;
   return`<div class="irow"><span class="k">${k}</span><div class="main"><div class="line">${g.items.map(itemIcon).join('<span class="arrow">→</span>')}</div><div class="meta">${(extra||"").trim()}</div></div><span class="wr">勝率 ${pct(wr)}<br>${g.play.toLocaleString()} 場</span></div>`;
 }
+/* 出裝摘要（桌面疊加層用）：與 renderPlan 相同的排序 */
+function buildSummary(){
+  const c=champ();if(!c)return null;
+  const n=S.picks.filter(Boolean).length,cnt=pickTags();
+  const p0=S.picks[0];
+  if(n===1&&p0){const f=firstItem(archOf(p0.name));return f?{title:"第一件大裝先買",rows:[{k:"先買",items:[f.n]}]}:null;}
+  if(n<2)return null;
+  const rows=[];
+  if(c.boots)rows.push({k:"鞋子",items:c.boots.items});
+  if(c.core)rows.push({k:"核心",items:c.core.items});
+  const used=new Set([...(c.core?c.core.items:[]),...(c.boots?c.boots.items:[])]);
+  const later=[];
+  ["fourth","fifth","sixth"].forEach(k=>{
+    const cands=(c[k]||[]).filter(g=>!g.items.some(x=>used.has(x)));if(!cands.length)return;
+    const best=cands.map(g=>({g,sc:itemScore(g,cnt)})).sort((a,b)=>b.sc.total-a.sc.total)[0];
+    best.g.items.forEach(x=>{used.add(x);later.push(x);});
+  });
+  if(later.length)rows.push({k:"之後",items:later});
+  return{title:"出裝（第 3 輪前買好）",rows};
+}
+function sendBuild(show){
+  if(!window.mayhemDesktop)return;
+  const b=buildSummary();if(!b)return;
+  window.mayhemDesktop.build({...b,show,rows:b.rows.map(r=>({k:r.k,items:r.items.map(n=>({n,icon:(ITEMS[n]||{}).icon||""}))}))});
+}
 function renderPlan(){
   const c=champ();
   if(!c){$("plan").innerHTML=`<h2>出裝</h2><p class="muted small">選英雄後顯示。</p>`;return;}
@@ -445,7 +501,7 @@ function renderRecap(){
    <p class="small muted">名次是這個海克斯在此英雄 OP.GG 收錄的 ${N} 個裡排第幾；分數同上，0 是普通。${picks.length===4?`這把平均 <b>${(avg>=0?"+":"")+avg.toFixed(1)}</b>，${avg>=2?"選得不錯":avg>=0?"中規中矩":"整體偏弱，下次多用刷新"}。`:""}</p>
    <ul class="recap">${lines}</ul>`;
 }
-function renderAll(){renderChamp();renderTabs();renderRound();renderRecap();renderPlan();}
+function renderAll(){renderChamp();renderTabs();renderRound();renderRecap();renderPlan();sendBuild(false);}
 
 $("champ").addEventListener("input",e=>{
   const v=e.target.value.trim();const hit=Object.values(CH).find(c=>c.name===v||c.key.toLowerCase()===v.toLowerCase());
@@ -479,9 +535,49 @@ function applyChamp(key,name,newGame){
 }
 let PENDING=null;
 if(window.mayhemDesktop){
-  const lv=$("live");lv.hidden=false;lv.textContent="等待遊戲開始…（開局後自動帶入英雄）";
+  document.documentElement.classList.add("desktop");document.documentElement.dataset.theme="dark";
+  const bar=document.createElement("div");bar.id="dtbar";
+  bar.innerHTML=`<img src="${document.querySelector('link[rel=icon]').href}" alt=""><span class="t">大亂鬥助手</span><span class="s" id="live"></span>
+    <button type="button" data-w="opacity" title="半透明（Ctrl+Shift+O）">◐</button><button type="button" data-w="min" title="縮小（Ctrl+Shift+H 叫回）">─</button><button type="button" class="x" data-w="close" title="關閉">✕</button>`;
+  document.body.prepend(bar);
+  bar.onclick=e=>{const b=e.target.closest("[data-w]");if(b)window.mayhemDesktop.win(b.dataset.w);};
+  const lv=$("live");lv.textContent="等待遊戲開始…";
   window.mayhemDesktop.onChamp(d=>{if(Object.keys(CH).length)applyChamp(d.key,d.name,d.newGame);else PENDING=d;});
-  window.mayhemDesktop.onStatus(d=>{lv.textContent=d.inGame?`已連線遊戲：${d.champ}（自動偵測）`:"等待遊戲開始…（開局後自動帶入英雄）";});
+  // 讀卡結果 → 每張卡的建議，交給疊加層畫在卡片上
+  let LASTV=[];
+  window.mayhemDesktop.onCards(cards=>{
+    if(!model||S.round>3||S.picks[S.round]){window.mayhemDesktop.verdicts([]);return;}
+    const r=S.round,sc=cards.map(c=>({c,a:AUG[c.name],s:scoreOf(c.name,r)}));
+    const best=sc.reduce((x,y)=>y.s.total>x.s.total?y:x);
+    LASTV=sc.map(o=>{
+      const bl=baseline(o.a?o.a.tier:"gold"),v=rel(o.s.total);
+      let kind,label;
+      if(o===best){kind="pick";label="★ 選這張";}
+      else if(o.s.total<bl){kind=o.c.rerolled?"weak":"reroll";label=o.c.rerolled?"偏弱（已刷過）":"↻ 刷新";}
+      else{kind="keep";label="可留";}
+      const bits=[`第 ${r+1} 輪 ${v}`];
+      const prev=S.picks.slice(0,r).filter(Boolean).map(p=>p.name);
+      const good=prev.filter(p=>comboOf(o.c.name,p).bonus>0),bad=prev.filter(p=>comboOf(o.c.name,p).bonus<0);
+      if(good.length)bits.push(`和「${good.join("、")}」連動`);
+      if(bad.length)bits.push(`和「${bad.join("、")}」衝突`);
+      if(r===0){const pn=(PARTNERS[o.c.name]||[]).filter(y=>model.adj[y]).sort((a,b)=>model.adj[b].adj-model.adj[a].adj).slice(0,2);
+        if(pn.length)bits.push(`可連動：${pn.join("、")}`);}
+      return{...o.c,kind,label,detail:bits.join("・")};
+    });
+    window.mayhemDesktop.verdicts(LASTV);
+  });
+  // 選卡畫面消失 → 記錄這輪（記為推薦的那張；選別張可按 Ctrl+Shift+H 修改）
+  window.mayhemDesktop.onClosed(()=>{
+    const p=LASTV.find(x=>x.kind==="pick");LASTV=[];
+    if(!p||!model||S.round>3||S.picks[S.round])return;
+    const r=S.round;S.picks[r]={name:p.name};
+    if(r<3){S.round++;S.colors[S.round]=S.colors[S.round]||S.colors[r];}
+    save();renderAll();
+    window.mayhemDesktop.recorded({text:`第 ${r+1} 輪記為「${p.name}」（選了別張請按 Ctrl+Shift+H 修改）`,ms:5000});
+    if(r<=1)sendBuild(true);
+  });
+  window.mayhemDesktop.onBuildReq&&window.mayhemDesktop.onBuildReq(()=>sendBuild(true));
+  window.mayhemDesktop.onStatus(d=>{lv.textContent=d.inGame?`● 已連線：${d.champ}`:"等待遊戲開始…";lv.classList.toggle("on",!!d.inGame);});
 }
 load();
 fetch("aug_icons.json").then(r=>r.ok?r.json():{}).then(x=>{AICON=x;if(model){renderRows();renderPicker();}}).catch(()=>{});
@@ -500,6 +596,6 @@ Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then
   if(COMBO.rules.length)buildPartners();
   buildModel();renderAll();
   if(PENDING){applyChamp(PENDING.key,PENDING.name,PENDING.newGame);PENDING=null;}
-  if(window.mayhemDesktop)window.mayhemDesktop.ready();
+  if(window.mayhemDesktop){window.mayhemDesktop.names(Object.keys(AUG));window.mayhemDesktop.ready();}
 }).catch(err=>{$("round").innerHTML=`<p>資料載入失敗（${esc(err.message)}），請重新整理。</p>`;});
 </script>

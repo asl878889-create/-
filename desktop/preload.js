@@ -1,6 +1,17 @@
 const { contextBridge, ipcRenderer } = require("electron");
+const on = (ch) => (cb) => ipcRenderer.on(ch, (_e, d) => cb(d));
 contextBridge.exposeInMainWorld("mayhemDesktop", {
-  onChamp: (cb) => ipcRenderer.on("champ", (_e, d) => cb(d)),
-  onStatus: (cb) => ipcRenderer.on("status", (_e, d) => cb(d)),
+  onChamp: on("champ"),
+  onStatus: on("status"),
+  onCards: on("cards"),
+  onClosed: on("closed"),
+  onToast: on("toast"),
+  onBuild: on("build"),
+  onBuildReq: on("buildreq"),
   ready: () => ipcRenderer.send("ready"),
+  win: (a) => ipcRenderer.send("win", a),
+  names: (list) => ipcRenderer.send("names", list),
+  verdicts: (list) => ipcRenderer.send("verdicts", list),
+  recorded: (d) => ipcRenderer.send("recorded", d),
+  build: (d) => ipcRenderer.send("build", d),
 });
