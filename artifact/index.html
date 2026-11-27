@@ -165,6 +165,7 @@ h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 <main>
   <header>
     <h1>大亂鬥助手</h1>
+    <p id="live" class="small muted" hidden></p>
   </header>
 
   <section class="panel" aria-label="英雄">
@@ -468,6 +469,20 @@ $("round").addEventListener("click",e=>{
   if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;QUERY="";save();renderAll();}
 });
 
+/* 桌面版：自動偵測英雄（Riot Live Client Data API，由桌面程式提供） */
+function applyChamp(key,name,newGame){
+  const hit=CH[key]||Object.values(CH).find(c=>c.name===name||c.key.toLowerCase()===String(key).toLowerCase());
+  if(!hit)return;
+  if(hit.key===S.champ&&!newGame)return;
+  S.champ=hit.key;S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;QUERY="";
+  $("champ").value=hit.name;buildModel();save();renderAll();
+}
+let PENDING=null;
+if(window.mayhemDesktop){
+  const lv=$("live");lv.hidden=false;lv.textContent="等待遊戲開始…（開局後自動帶入英雄）";
+  window.mayhemDesktop.onChamp(d=>{if(Object.keys(CH).length)applyChamp(d.key,d.name,d.newGame);else PENDING=d;});
+  window.mayhemDesktop.onStatus(d=>{lv.textContent=d.inGame?`已連線遊戲：${d.champ}（自動偵測）`:"等待遊戲開始…（開局後自動帶入英雄）";});
+}
 load();
 fetch("aug_icons.json").then(r=>r.ok?r.json():{}).then(x=>{AICON=x;if(model){renderRows();renderPicker();}}).catch(()=>{});
 fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ()&&Object.keys(AUG).length){buildModel();renderAll();}}).catch(()=>{});
@@ -484,5 +499,7 @@ Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then
   if(META.fetched)document.querySelector(".alert").insertAdjacentHTML("beforeend",` 資料抓取日期：${esc(META.fetched)}。`);
   if(COMBO.rules.length)buildPartners();
   buildModel();renderAll();
+  if(PENDING){applyChamp(PENDING.key,PENDING.name,PENDING.newGame);PENDING=null;}
+  if(window.mayhemDesktop)window.mayhemDesktop.ready();
 }).catch(err=>{$("round").innerHTML=`<p>資料載入失敗（${esc(err.message)}），請重新整理。</p>`;});
 </script>
