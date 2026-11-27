@@ -54,6 +54,11 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .it{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;white-space:nowrap}
 .it img{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
 .arrow{color:var(--muted);margin-right:10px}
+.archbox:empty{display:none}
+.archbox{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.arch{display:flex;flex-direction:column;gap:4px}
+.firstbuy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:600}
+h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 .fit{font-size:.78rem;font-weight:600;color:var(--good-fg);background:var(--good-bg);padding:2px 8px;border-radius:5px;white-space:nowrap}
 .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .verdict:has([data-pick][hidden]){display:none}
@@ -109,6 +114,45 @@ function save(){try{localStorage.setItem("mh_state3",JSON.stringify(S));}catch(_
 const newRow=()=>({name:"",rerolled:false});
 function ensureRows(r){while(S.rows[r].length<3)S.rows[r].push(newRow());}
 const champ=()=>CH[S.champ]||null;
+
+const ARCH=[
+ {n:"大絕流",t:["ulthaste"]},{n:"技能轟炸流",t:["cdr","mana"]},{n:"魔攻爆發流",t:["ap","pen"]},
+ {n:"普攻特效流",t:["onhit","as"]},{n:"暴擊流",t:["crit","ad"]},{n:"燃燒流",t:["dot"]},
+ {n:"坦克流",t:["hp","resist"]},{n:"治療護盾流",t:["heal"]},{n:"吸血續戰流",t:["life"]},
+ {n:"跑速游擊流",t:["mobi"]},{n:"控場流",t:["ctrl"]},{n:"召喚物流",t:["trap"]}];
+const archOf=name=>{const tg=(AUG[name]||{}).tags||[];return ARCH.filter(a=>a.t.some(t=>tg.includes(t))).slice(0,2);};
+const itemTag=t=>t==="ulthaste"?"cdr":t;
+/* 第一件大裝：從此英雄 OP.GG 出裝候選中挑最符合流派的；沒有符合就用統計核心第一件 */
+function firstItem(arches){
+  const c=champ();if(!c||!c.core)return null;
+  const want=new Set(arches.flatMap(a=>a.t.map(itemTag)));
+  const pool=[];
+  const add=(g,src)=>g&&g.items.forEach(n=>{if(!pool.some(x=>x.n===n))pool.push({n,wr:(g.win+15)/(g.play+30),src});});
+  add(c.core,"核心");(c.fourth||[]).forEach(g=>add(g,"第 4 件"));(c.fifth||[]).forEach(g=>add(g,"第 5 件"));
+  let best=null;
+  pool.forEach(x=>{const hit=((ITEMS[x.n]||{}).tags||[]).filter(t=>want.has(t));
+    const sc=hit.length+x.wr;if(hit.length&&(!best||sc>best.sc))best={...x,sc,hit};});
+  return best||{n:c.core.items[0],hit:[],src:"核心"};
+}
+function followUps(name,arches){
+  const want=new Set(arches.flatMap(a=>a.t));
+  return Object.keys(model.adj).filter(n=>n!==name&&((AUG[n]||{}).tags||[]).some(t=>want.has(t)))
+    .sort((a,b)=>model.adj[b].adj-model.adj[a].adj).slice(0,3);
+}
+const rel=v=>(v-model.prior>=0?"+":"")+(v-model.prior).toFixed(1);
+function renderArch(){
+  const box=$("arch");if(!box)return;
+  const rows=S.rows[0].map(r=>r.name.trim()).filter(n=>AUG[n]);
+  if(!rows.length){box.innerHTML="";return;}
+  box.innerHTML=`<h3 class="sub">畫面上的海克斯可以走的流派</h3>`+rows.map(n=>{
+    const ar=archOf(n);
+    if(!ar.length){const f=firstItem([]);return`<div class="arch"><b>${esc(n)}</b>：通用型，沒有明確流派。第一件大裝照統計：${f?itemIcon(f.n):"—"}</div>`;}
+    const f=firstItem(ar),fu=followUps(n,ar);
+    return`<div class="arch"><b>${esc(n)}</b> → <span class="fit">${ar.map(a=>a.n).join("／")}</span>
+      <div class="small">第一件大裝：${f?itemIcon(f.n):"—"}${f&&f.hit.length?`<span class="muted">（${f.hit.map(t=>TAGZH[t]).join("、")}）</span>`:'<span class="muted">（此英雄的出裝候選裡沒有這類裝備，照統計核心）</span>'}</div>
+      <div class="small">後續找：${fu.length?fu.map(x=>`${esc(x)} <span class="muted">${rel(model.adj[x].adj)}</span>`).join("、"):"<span class='muted'>此英雄 OP.GG 沒有同方向的高表現海克斯</span>"}</div></div>`;
+  }).join("");
+}
 
 /* 依熱門度（樣本）把表現分數往英雄平均拉，K 越大越保守 */
 const K=0.04;
@@ -166,6 +210,7 @@ function renderRound(){
   $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"":"（已計入前 "+r+" 輪）"}</h2>
    ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
    <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+   ${r===0?'<div id="arch" class="archbox"></div>':""}
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="addrow">＋ 新增選項（刷新後的卡、第 7、8 個選項）</button>
    <button class="btn" type="button" id="reset">這把重來</button></div>`;
   S.rows[r].forEach((row,i)=>{
@@ -180,6 +225,7 @@ function renderRound(){
 }
 function updateScores(){
   if(!model)return;const r=S.round,els=[...document.querySelectorAll("#rows .row")];
+  if(r===0)renderArch();
   const res=els.map((el,i)=>{const row=S.rows[r][i],n=row.name.trim();return AUG[n]?{row,n,a:AUG[n],sc:scoreOf(n,r)}:null;});
   const valid=res.filter(Boolean);
   const best=valid.length>1?valid.reduce((x,y)=>y.sc.total>x.sc.total?y:x):null;
@@ -209,7 +255,7 @@ function renderWish(){
   $("wish").innerHTML=`<h2>第 ${r+1} 輪最想抽到</h2>
    <p class="small muted">此英雄在 OP.GG 表現最好的海克斯，依顏色分組，已計入你前幾輪的選擇。數字是「比這個英雄所有海克斯的平均高幾分」：0 是普通，+3 以上算明顯好，負數是偏弱。看到前幾名就拿。</p>
    <div class="wish">${["silver","gold","prism"].map(t=>`<div><span class="tier ${t}">${TIERZH[t]}</span><ol>${col(t).map(x=>`<li>${esc(x.n)} <span>${(x.s-model.prior>=0?"+":"")+(x.s-model.prior).toFixed(1)}</span></li>`).join("")||"<li class='muted'>無資料</li>"}</ol></div>`).join("")}</div>
-   ${sleepers.length?`<p class="small"><b>冷門高表現（特殊玩法候選，樣本少）：</b>${sleepers.map(n=>`${esc(n)}（未修正 ${(model.adj[n].perf-model.prior>=0?"+":"")+(model.adj[n].perf-model.prior).toFixed(0)}）`).join("、")}</p>`:""}`;
+   ${sleepers.length?`<p class="small"><b>冷門但表現好（很少人拿，數據可能不準）：</b>${sleepers.map(n=>`${esc(n)} ${(model.adj[n].perf-model.prior>=0?"+":"")+(model.adj[n].perf-model.prior).toFixed(0)}<span class="muted">（只有 ${Math.max(1,Math.round(model.adj[n].pop*100))}% 的人選）</span>`).join("、")}</p>`:""}`;
 }
 /* 出裝：OP.GG 勝率（小樣本往 50% 修正）＋ 與已選海克斯標籤相符的加分 */
 function pickTags(){
@@ -241,15 +287,17 @@ function renderPlan(){
     const statBest=cands[0];
     const ranked=cands.map(g=>({g,sc:itemScore(g,cnt)})).sort((a,b)=>b.sc.total-a.sc.total);
     const best=ranked[0];best.g.items.forEach(x=>used.add(x));
-    if(has&&best.g!==statBest)changes.push(`${label}改成 ${best.g.items.join("、")}（統計第一是 ${statBest.items.join("、")}）`);
+    if(has&&best.g!==statBest&&best.sc.fit>0)changes.push(`${label}改成 ${best.g.items.join("、")}（統計第一是 ${statBest.items.join("、")}）`);
     const alts=ranked.slice(1).map(x=>x.g.items.join("、")).join("、");
     rows+=itemRow(label,best.g,(has?fitNote(best.g):"")+(alts?` <span class="muted small">其他：${esc(alts)}</span>`:""));
   });
   const title=n>=2?"出裝（第 3 輪前先買好）":"出裝";
-  const intro=!n?`<p class="small muted">還沒選海克斯，先照 OP.GG 統計。選了之後，第 4～6 件會依你的海克斯重新排序。</p>`
+  const p0=S.picks[0],a0=p0?archOf(p0.name):[],f0=p0?firstItem(a0):null;
+  const first=p0&&f0?`<p class="firstbuy">第一件大裝先買 ${itemIcon(f0.n)}<span class="small muted">${!a0.length?`第 1 輪「${esc(p0.name)}」沒有明確流派，照統計核心`:f0.hit.length?`配合第 1 輪「${esc(p0.name)}」的${a0.map(a=>a.n).join("／")}（${f0.hit.map(t=>TAGZH[t]).join("、")}）`:`此英雄的 OP.GG 出裝候選裡沒有${a0.map(a=>a.n).join("／")}的裝備，先照統計核心`}</span></p>`:"";
+  const intro=first+(!n?`<p class="small muted">還沒選海克斯，先照 OP.GG 統計。第 1 輪選完會告訴你第一件大裝，第 2 輪選完定案剩下的出裝。</p>`
     :!has?`<p class="small muted">你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）沒有偵測到魔攻、攻速這類屬性方向，所以出裝維持 OP.GG 統計。</p>`
-    :`<p class="small muted">已依你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）調整：${changes.length?changes.map(esc).join("；"):"統計第一的裝備剛好就最契合，沒有更換"}。</p>`;
-  $("plan").innerHTML=`<h2>${title}</h2>${intro}<div class="items">${rows}</div>`;
+    :`<p class="small muted">已依你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）調整：${changes.length?changes.map(esc).join("；"):"統計第一的裝備剛好就最契合，沒有更換"}。</p>`);
+  $("plan").innerHTML=`<h2>${title}</h2>${intro}${n===1?'<p class="small muted">其餘裝備第 2 輪選完會依兩個海克斯重新排序。</p>':""}<div class="items">${rows}</div>`;
 }
 function renderAll(){renderChamp();renderTabs();renderRound();renderWish();renderPlan();}
 
