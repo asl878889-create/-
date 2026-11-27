@@ -85,6 +85,7 @@ details.band[open] summary{margin-bottom:8px}
 .crow .why .group{color:var(--muted)} .crow .why .rule{color:var(--good-fg)} .crow .why .conflict{color:var(--bad-fg)}
 .bchip .bt{font-size:.68rem;font-weight:700;border-radius:4px;padding:0 4px;background:var(--bg);color:var(--muted)}
 .bchip .bt.t0{background:var(--accent);color:var(--accent-ink)} .bchip .bt.t1{background:var(--good-bg);color:var(--good-fg)}
+.bchip .bpot{font-size:.7rem;color:var(--prism);border:1px dashed currentColor;border-radius:4px;padding:0 4px}
 .bchip .bcon{font-size:.7rem;color:var(--bad-fg);background:var(--bad-bg);border-radius:4px;padding:0 4px}
 .archbox:empty{display:none}
 .rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -245,6 +246,11 @@ function comboOf(x,y){
   });
   return{bonus,parts};
 }
+let PARTNERS={};
+function buildPartners(){
+  PARTNERS={};const names=Object.keys(AUG);
+  names.forEach(x=>{PARTNERS[x]=names.filter(y=>y!==x&&COMBO.rules.some(rule=>rule.bonus>0&&((rule.a.includes(x)&&matchB(y,rule.b))||(rule.a.includes(y)&&matchB(x,rule.b)))));});
+}
 function scoreOf(name,r){
   const a=model.adj[name];
   const base=a?a.adj:model.floor;
@@ -285,15 +291,15 @@ function bandsHTML(){
   const pool=Object.keys(AUG).filter(n=>!taken.has(n)&&(q?n.includes(q):AUG[n].tier===col));
   const bl=baseline(col);
   const items=pool.map(n=>({n,sc:scoreOf(n,r)})).sort((a,b)=>b.sc.total-a.sc.total);
-  const combo=r>0?items.filter(x=>x.sc.syn>=3):[];
+  const combo=r>0?items.filter(x=>x.sc.syn>=4).sort((a,b)=>b.sc.syn-a.sc.syn||b.sc.total-a.sc.total).slice(0,8):[];
   const rest=items.filter(x=>!combo.includes(x));
   const T=n=>{const a=model.adj[n];return a&&a.tier!=null?a.tier:9;};
   const byTier=(a,b)=>T(a.n)-T(b.n)||b.sc.total-a.sc.total;
   const take=rest.filter(x=>T(x.n)<=1&&x.sc.syn>=0).sort(byTier);
   const keep=rest.filter(x=>T(x.n)>=2&&T(x.n)<=3&&x.sc.syn>=0).sort(byTier);
   const skip=rest.filter(x=>!take.includes(x)&&!keep.includes(x));
-  const chip=x=>{const ar=r===0?archOf(x.n):[];
-    return`<button type="button" class="bchip" data-aug="${esc(x.n)}" title="${esc((AUG[x.n]||{}).desc||"")}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:""}<span class="bn">${esc(x.n)}</span>${x.sc.listed&&model.adj[x.n].tier!=null?`<span class="bt t${model.adj[x.n].tier}">T${model.adj[x.n].tier}</span>`:""}<span class="bs">${x.sc.listed?rel(x.sc.total):"沒有數據"}</span>${ar.length?`<span class="ba">${ar.map(a=>a.n.replace("流","")).join("/")}</span>`:""}${x.sc.syn>0?'<span class="bsyn">加乘</span>':x.sc.syn<0?'<span class="bcon">衝突</span>':""}</button>`;};
+  const chip=x=>{const ar=r===0?archOf(x.n):[];const pn=r===0?(PARTNERS[x.n]||[]):[];
+    return`<button type="button" class="bchip" data-aug="${esc(x.n)}" title="${esc((AUG[x.n]||{}).desc||"")}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:""}<span class="bn">${esc(x.n)}</span>${x.sc.listed&&model.adj[x.n].tier!=null?`<span class="bt t${model.adj[x.n].tier}">T${model.adj[x.n].tier}</span>`:""}<span class="bs">${x.sc.listed?rel(x.sc.total):"沒有數據"}</span>${ar.length?`<span class="ba">${ar.map(a=>a.n.replace("流","")).join("/")}</span>`:""}${pn.length?`<span class="bpot" title="可搭配：${esc(pn.slice(0,12).join("、"))}${pn.length>12?"…":""}">可組 ${pn.length}</span>`:""}${x.sc.syn>0?'<span class="bsyn">加乘</span>':x.sc.syn<0?'<span class="bcon">衝突</span>':""}</button>`;};
   const comboChip=x=>`<div class="crow">${chip(x)}<div class="why small">${x.sc.parts.map(p=>`<span class="${p.t}">${esc(p.s)}</span>`).join("<br>")}</div></div>`;
   const band=(cls,title,hint,list)=>list.length?`<section class="band ${cls}"><h3>${title} <span class="muted small">${hint}</span></h3><div class="bwrap">${list.map(chip).join("")}</div></section>`:"";
   return (combo.length?`<section class="band combo"><h3>和你已選的有加乘 <span class="muted small">1+1>2，看到優先考慮</span></h3><div class="clist">${combo.map(comboChip).join("")}</div></section>`:"")
@@ -313,7 +319,7 @@ function renderRound(){
      <div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${col===t}">${TIERZH[t]}</button>`).join("")}</div>
      <input type="text" id="aq" placeholder="搜尋海克斯" value="${esc(QUERY)}" autocomplete="off"></div>
    ${p?`<p class="picked">這輪選了 <b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選</button></p>`
-      :`<p class="small muted">看你畫面上的三張卡在下面哪一區：有「看到就拿」就拿；三張都在「刷新」就把它們刷掉。決定後點那個海克斯，會記錄並進到下一輪${r===0?"。旁邊的小字是它的流派":""}${r>0?"。最上面「有加乘」的會和你前面選的互相放大":""}。</p>`}
+      :`<p class="small muted">看你畫面上的三張卡在下面哪一區：有「看到就拿」就拿；三張都在「刷新」就把它們刷掉。決定後點那個海克斯，會記錄並進到下一輪${r===0?"。旁邊的小字是它的流派；「可組 N」代表能和 N 個海克斯產生加乘，想玩 1+1>2 就優先拿":""}${r>0?"。最上面「有加乘」的會和你前面選的互相放大":""}。</p>`}
    <div id="bands" class="bands"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="reset">這把重來</button></div>`;
   renderBands();
@@ -441,7 +447,7 @@ $("round").addEventListener("click",e=>{
 load();
 fetch("aug_icons.json").then(r=>r.ok?r.json():{}).then(x=>{AICON=x;if(model){renderRows();renderPicker();}}).catch(()=>{});
 fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ()&&Object.keys(AUG).length){buildModel();renderAll();}}).catch(()=>{});
-fetch("combos.json").then(r=>r.ok?r.json():null).then(x=>{if(x){COMBO=x;if(model)renderAll();}}).catch(()=>{});
+fetch("combos.json").then(r=>r.ok?r.json():null).then(x=>{if(x){COMBO=x;if(Object.keys(AUG).length)buildPartners();if(model)renderAll();}}).catch(()=>{});
 Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})))
 .then(([ch,aug,notes])=>{
   META=ch._meta||{};delete ch._meta;CH=ch;NOTES=notes;aug.forEach(a=>AUG[a.name]=a);
@@ -452,6 +458,7 @@ Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then
   if(!S.champ)S.champ="Teemo";
   $("champ").value=champ()?champ().name:S.champ;
   if(META.fetched)document.querySelector(".alert").insertAdjacentHTML("beforeend",` 資料抓取日期：${esc(META.fetched)}。`);
+  if(COMBO.rules.length)buildPartners();
   buildModel();renderAll();
 }).catch(err=>{$("round").innerHTML=`<p>資料載入失敗（${esc(err.message)}），請重新整理。</p>`;});
 </script>
