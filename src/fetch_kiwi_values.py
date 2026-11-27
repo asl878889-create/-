@@ -76,5 +76,12 @@ for k, a in kiwi.items():
         t = st.get((key or "").lower())
         if t:
             out[n] = resolve(t, dv, calcs); break
+# 遊戲內分組（AugmentData.mAugmentTags 位元），推定對應「組合加成」
+groups = {}
+for k, a in kiwi.items():
+    if isinstance(a, dict) and a.get("__type") == "AugmentData" and a.get("mAugmentTags"):
+        n = names.get(a.get("AugmentNameId"))
+        if n: groups[n] = [1 << b for b in range(16) if a["mAugmentTags"] >> b & 1]
+(D / "kiwi_groups.json").write_text(json.dumps(groups, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 (D / "kiwi_desc.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(len(out), "個；仍有未解數字", sum("?" in v for v in out.values()))

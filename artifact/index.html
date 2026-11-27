@@ -78,6 +78,12 @@ details.band[open] summary{margin-bottom:8px}
 .band.take .bchip{border-color:var(--good-fg);background:var(--good-bg)}
 .band.skip .bchip{opacity:.75}
 .bchip:hover{border-color:var(--accent)}
+.band.combo h3{color:var(--accent)}
+.clist{display:flex;flex-direction:column;gap:8px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px;border:1px solid var(--accent);border-radius:8px;background:var(--bg)}
+.crow .why{flex:1;min-width:200px;line-height:1.5}
+.crow .why .group{color:var(--muted)} .crow .why .rule{color:var(--good-fg)} .crow .why .conflict{color:var(--bad-fg)}
+.bchip .bcon{font-size:.7rem;color:var(--bad-fg);background:var(--bad-bg);border-radius:4px;padding:0 4px}
 .archbox:empty{display:none}
 .rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rname{font-family:var(--font-display);font-size:1rem;flex:1;min-width:0}
@@ -222,15 +228,27 @@ function buildModel(){
   const rank=Object.entries(adj).sort((a,b)=>b[1].adj-a[1].adj).map(([n])=>n);
   model={prior,adj,floor,dir,rank};
 }
+/* 1+1>2：遊戲同組（推定組合加成）＋ 機制加乘規則（data/combos.json） */
+let COMBO={rules:[],groupNames:{}};
+const matchB=(n,b)=>(b.names||[]).includes(n)||((AUG[n]||{}).tags||[]).some(t=>(b.tags||[]).includes(t));
+function comboOf(x,y){
+  if(x===y)return{bonus:0,parts:[]};
+  let bonus=0;const parts=[];
+  const gx=(AUG[x]||{}).groups||[],gy=(AUG[y]||{}).groups||[];
+  const g=gx.filter(v=>gy.includes(v));
+  if(g.length){bonus+=3;parts.push({t:"group",s:`和「${y}」同屬遊戲的${g.map(v=>COMBO.groupNames[v]||"同一組").join("、")}（推定可湊組合加成）`});}
+  COMBO.rules.forEach(rule=>{
+    const hit=(rule.a.includes(x)&&matchB(y,rule.b))||(rule.a.includes(y)&&matchB(x,rule.b));
+    if(hit){bonus+=rule.bonus;parts.push({t:rule.bonus<0?"conflict":"rule",s:`和「${y}」：${rule.why}`});}
+  });
+  return{bonus,parts};
+}
 function scoreOf(name,r){
   const a=model.adj[name];
   const base=a?a.adj:model.floor;
   let syn=0;const parts=[];
-  if(r>0){const tags=(AUG[name]||{}).tags||[];let n=0;
-    S.picks.slice(0,r).filter(Boolean).forEach(p=>{
-      const shared=((AUG[p.name]||{}).tags||[]).filter(t=>tags.includes(t)&&(model.dir[itemTag(t)]||0)>=.25&&t!=="noult");
-      if(shared.length&&n<2){syn+=2;n++;parts.push(`與「${p.name}」同方向（${shared.map(t=>TAGZH[t]).join("、")}）`);}
-    });}
+  if(r>0)S.picks.slice(0,r).filter(Boolean).forEach(p=>{
+    const c=comboOf(name,p.name);syn+=c.bonus;parts.push(...c.parts);});
   return {total:base+syn,base,syn,parts,listed:!!a};
 }
 function baseline(tier){
@@ -265,13 +283,17 @@ function bandsHTML(){
   const pool=Object.keys(AUG).filter(n=>!taken.has(n)&&(q?n.includes(q):AUG[n].tier===col));
   const bl=baseline(col);
   const items=pool.map(n=>({n,sc:scoreOf(n,r)})).sort((a,b)=>b.sc.total-a.sc.total);
-  const take=items.filter(x=>x.sc.listed&&x.sc.total>=bl+3);
-  const keep=items.filter(x=>x.sc.listed&&x.sc.total<bl+3&&x.sc.total>=bl);
-  const skip=items.filter(x=>!x.sc.listed||x.sc.total<bl);
+  const combo=r>0?items.filter(x=>x.sc.syn>=3):[];
+  const rest=items.filter(x=>!combo.includes(x));
+  const take=rest.filter(x=>x.sc.listed&&x.sc.total>=bl+3&&x.sc.syn>=0);
+  const keep=rest.filter(x=>x.sc.listed&&x.sc.total<bl+3&&x.sc.total>=bl&&x.sc.syn>=0);
+  const skip=rest.filter(x=>!take.includes(x)&&!keep.includes(x));
   const chip=x=>{const ar=r===0?archOf(x.n):[];
-    return`<button type="button" class="bchip" data-aug="${esc(x.n)}" title="${esc((AUG[x.n]||{}).desc||"")}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:""}<span class="bn">${esc(x.n)}</span><span class="bs">${x.sc.listed?rel(x.sc.total):"未收錄"}</span>${ar.length?`<span class="ba">${ar.map(a=>a.n.replace("流","")).join("/")}</span>`:""}${x.sc.syn?'<span class="bsyn">連動</span>':""}</button>`;};
+    return`<button type="button" class="bchip" data-aug="${esc(x.n)}" title="${esc((AUG[x.n]||{}).desc||"")}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:""}<span class="bn">${esc(x.n)}</span><span class="bs">${x.sc.listed?rel(x.sc.total):"未收錄"}</span>${ar.length?`<span class="ba">${ar.map(a=>a.n.replace("流","")).join("/")}</span>`:""}${x.sc.syn>0?'<span class="bsyn">加乘</span>':x.sc.syn<0?'<span class="bcon">衝突</span>':""}</button>`;};
+  const comboChip=x=>`<div class="crow">${chip(x)}<div class="why small">${x.sc.parts.map(p=>`<span class="${p.t}">${esc(p.s)}</span>`).join("<br>")}</div></div>`;
   const band=(cls,title,hint,list)=>list.length?`<section class="band ${cls}"><h3>${title} <span class="muted small">${hint}</span></h3><div class="bwrap">${list.map(chip).join("")}</div></section>`:"";
-  return band("take","看到就拿",`比此英雄${q?"":TIERZH[col]+"色"}平均高 3 分以上`,take)
+  return (combo.length?`<section class="band combo"><h3>和你已選的有加乘 <span class="muted small">1+1>2，看到優先考慮</span></h3><div class="clist">${combo.map(comboChip).join("")}</div></section>`:"")
+    +band("take","看到就拿",`比此英雄${q?"":TIERZH[col]+"色"}平均高 3 分以上`,take)
     +band("keep","可以留","高於平均，沒有更好的就拿",keep)
     +(skip.length?`<details class="band skip"${q?" open":""}><summary><h3>刷新：其他 ${skip.length} 個 <span class="muted small">低於平均或 OP.GG 沒收錄，畫面上只有這些就刷掉（點開看全部）</span></h3></summary><div class="bwrap">${skip.map(chip).join("")}</div></details>`:"")
     ||'<p class="small muted">找不到符合的海克斯。</p>';
@@ -287,7 +309,7 @@ function renderRound(){
      <div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${col===t}">${TIERZH[t]}</button>`).join("")}</div>
      <input type="text" id="aq" placeholder="搜尋海克斯" value="${esc(QUERY)}" autocomplete="off"></div>
    ${p?`<p class="picked">這輪選了 <b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選</button></p>`
-      :`<p class="small muted">看你畫面上的三張卡在下面哪一區：有「看到就拿」就拿；三張都在「刷新」就把它們刷掉。決定後點那個海克斯，會記錄並進到下一輪${r===0?"。旁邊的小字是它的流派":""}${r>0?"。標「連動」的和你前面選的同方向":""}。</p>`}
+      :`<p class="small muted">看你畫面上的三張卡在下面哪一區：有「看到就拿」就拿；三張都在「刷新」就把它們刷掉。決定後點那個海克斯，會記錄並進到下一輪${r===0?"。旁邊的小字是它的流派":""}${r>0?"。最上面「有加乘」的會和你前面選的互相放大":""}。</p>`}
    <div id="bands" class="bands"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="reset">這把重來</button></div>`;
   renderBands();
@@ -313,7 +335,7 @@ function updateScores(){
     else{c="keep";t="可留";}
     pill.className="pill "+c;pill.textContent=t;
     const bits=[o.sc.listed?`OP.GG 表現比此英雄平均${o.sc.base>=model.prior?"高":"低"} ${Math.abs(o.sc.base-model.prior).toFixed(1)}`:"OP.GG 未收錄（視為低分）"];
-    if(o.sc.syn)bits.push(`連動 +${o.sc.syn}：${o.sc.parts.join("；")}`);
+    if(o.sc.syn)bits.push(`加乘 ${o.sc.syn}：${o.sc.parts.map(p=>p.s).join("；")}`);
     bits.push(`低於此英雄${o.a.tier==="unknown"?"":TIERZH[o.a.tier]+"色"}海克斯平均（${(bl-model.prior>=0?"+":"")+(bl-model.prior).toFixed(1)}）就建議刷新`);
     why.textContent=bits.join("｜");
   });
@@ -414,6 +436,7 @@ $("round").addEventListener("click",e=>{
 load();
 fetch("aug_icons.json").then(r=>r.ok?r.json():{}).then(x=>{AICON=x;if(model){renderRows();renderPicker();}}).catch(()=>{});
 fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ()&&Object.keys(AUG).length){buildModel();renderAll();}}).catch(()=>{});
+fetch("combos.json").then(r=>r.ok?r.json():null).then(x=>{if(x){COMBO=x;if(model)renderAll();}}).catch(()=>{});
 Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})))
 .then(([ch,aug,notes])=>{
   META=ch._meta||{};delete ch._meta;CH=ch;NOTES=notes;aug.forEach(a=>AUG[a.name]=a);

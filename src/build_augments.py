@@ -11,6 +11,7 @@ D = Path(__file__).resolve().parent.parent / "data"
 raw = json.loads((D / "cdragon_augments.json").read_text(encoding="utf-8"))
 op = json.loads((D / "opgg_aug_desc.json").read_text(encoding="utf-8"))
 kv = json.loads((D / "kiwi_desc.json").read_text(encoding="utf-8"))
+gp = json.loads((D / "kiwi_groups.json").read_text(encoding="utf-8"))
 ov = {k: v for k, v in json.loads((D / "tag_overrides.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 def clean(s):
     s = re.sub(r"<br\s*/?>", " ", s); s = re.sub(r"<[^>]+>", "", s); s = re.sub(r"%i:[^%]+%", "", s)
@@ -44,5 +45,6 @@ for n, d in op.items():
     if n not in out: out[n] = {"name": n, "tier": "unknown", "desc": clean(d), "exact": True}
 for a in out.values():
     a["tags"] = ov[a["name"]] if a["name"] in ov else tag(a["desc"])
+    if a["name"] in gp: a["groups"] = gp[a["name"]]
 (D / "mayhem_augments.json").write_text(json.dumps(list(out.values()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(len(out), "個；有實際數字", sum(a["exact"] for a in out.values()), "；無標籤", sum(not a["tags"] for a in out.values()))
