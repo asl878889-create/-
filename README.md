@@ -31,3 +31,13 @@ python3 src/advisor.py --champion Teemo --style shroom_field
 3. `python3 src/fetch_kiwi_values.py` → `data/kiwi_desc.json`（從遊戲設定檔還原數字）
 4. `python3 src/build_augments.py` → `data/mayhem_augments.json`（合併；標籤錯誤寫進 `data/tag_overrides.json`）
 5. `python3 src/fetch_aug_icons.py` → `data/aug_icons.json`（點選用的海克斯圖示）
+
+## 桌面版發佈更新
+
+桌面版會從公開儲存庫 `asl878889-create/mayhem-helper-updates` 自動更新：
+
+```bash
+cd desktop && node build.js && node publish_update.js ../../mayhem-helper-updates "版本" "說明"
+```
+
+然後在 mayhem-helper-updates 提交並推送到 main。
