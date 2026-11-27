@@ -83,7 +83,8 @@ async function pollLive() {
     if (newGame || changed) {
       send(panel, "champ", { ...c, newGame });
       if (newGame && panel && panel.isVisible()) panel.hide(); // 開局自動收起面板，只留卡片標籤
-      send(overlay, "toast", { text: `大亂鬥助手已連線：${c.name || c.key}，看到海克斯卡時會自動標示` });
+      send(overlay, "toast", { text: `大亂鬥助手已連線：${c.name || c.key}，看到海克斯卡時會自動標示`, ms: 6000 });
+      log("game", c);
       session = null;
     }
     send(panel, "status", { inGame: true, champ: c.name || c.key });
@@ -128,14 +129,39 @@ function pickRow(found, H) {
   return best.length >= 2 ? best.slice(0, 4) : [];
 }
 
-async function scanOnce() {
+/* ---------- 診斷紀錄：桌面「大亂鬥助手紀錄」資料夾 ---------- */
+const fs = require("fs");
+let LOGDIR = null;
+function logDir() { if (!LOGDIR) { LOGDIR = path.join(app.getPath("desktop"), "大亂鬥助手紀錄"); fs.mkdirSync(LOGDIR, { recursive: true }); } return LOGDIR; }
+function log(...a) { try { fs.appendFileSync(path.join(logDir(), "log.txt"), new Date().toLocaleString() + " " + a.map((x) => (x instanceof Error ? x.stack : typeof x === "string" ? x : JSON.stringify(x))).join(" ") + "\r\n"); } catch {} }
+const toast = (text, ms) => send(overlay, "toast", { text, ms: ms || 5000 });
+let ocrErr = "";
+
+async function scanOnce(diag) {
+  if (diag) {
+    if (!ocrReady) { toast("讀卡元件還沒載入完成" + (ocrErr ? "：" + ocrErr : "，請等幾秒再按"), 8000); log("diag: ocr not ready", ocrErr); return; }
+    if (!NAMES.length) { toast("海克斯資料還沒載入，請開一下面板（Ctrl+Shift+H）"); return; }
+    toast("讀卡中…", 2000);
+  }
   if (scanning || !ocrReady || !NAMES.length) return;
   scanning = true;
   try {
     const cap = await capture();
-    if (!cap) return;
+    if (!cap) { if (diag) toast("截不到螢幕畫面"); log("capture null"); return; }
     const lines = await scanner.recognize(cap.png);
-    const row = pickRow(scanner.matchCards(lines, NAMES), cap.height);
+    const found = scanner.matchCards(lines, NAMES);
+    let row = pickRow(found, cap.height);
+    if (!row.length && found.length === 1 && found[0].score >= 0.9) row = found;   // 只讀到一張但很確定，也標
+    if (diag) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      try {
+        fs.writeFileSync(path.join(logDir(), `讀卡-${stamp}.png`), cap.png);
+        fs.writeFileSync(path.join(logDir(), `讀卡-${stamp}.txt`), "讀到的文字：\r\n" + lines.map((l) => l.text.trim()).join("\r\n") + "\r\n\r\n比對到：\r\n" + found.map((f) => `${f.name} (${f.score.toFixed(2)}) <- ${f.text}`).join("\r\n"));
+      } catch (e) { log(e); }
+      const txt = lines.map((l) => scanner.clean(l.text)).filter((x) => x.length >= 2).slice(0, 6).join("／");
+      toast(row.length ? `讀到：${row.map((f) => f.name).join("、")}` : `沒認出海克斯。讀到的字：${txt || "（沒有）"}。截圖已存到桌面「大亂鬥助手紀錄」`, 9000);
+      log("diag", { inGame, lines: lines.length, found: found.map((f) => f.name + ":" + f.text) });
+    }
     if (row.length) {
       misses = 0;
       const cards = row.map((f) => {
@@ -163,7 +189,7 @@ async function scanOnce() {
       }
     }
   } catch (e) {
-    console.error("scan", e);
+    console.error("scan", e); log("scan error", e); if (diag) toast("讀卡出錯：" + (e && e.message || e), 8000);
   } finally { scanning = false; }
 }
 function scanLoop() {
@@ -192,21 +218,21 @@ app.whenReady().then(async () => {
   tray.setToolTip("大亂鬥助手（Ctrl+Shift+H 開面板）");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "開啟／隱藏面板（Ctrl+Shift+H）", click: togglePanel },
-    { label: "立即讀卡（Ctrl+Shift+S）", click: () => scanOnce() },
+    { label: "立即讀卡（Ctrl+Shift+S）", click: () => scanOnce(true) },
     { label: "顯示出裝（Ctrl+Shift+B）", click: () => send(panel, "buildreq") },
     { type: "separator" },
     { label: "結束大亂鬥助手", click: () => { app.isQuitting = true; app.quit(); } },
   ]));
   tray.on("click", togglePanel);
   globalShortcut.register("CommandOrControl+Shift+H", togglePanel);
-  globalShortcut.register("CommandOrControl+Shift+S", () => scanOnce());
+  globalShortcut.register("CommandOrControl+Shift+S", () => scanOnce(true));
   globalShortcut.register("CommandOrControl+Shift+B", () => send(panel, "buildreq"));
   globalShortcut.register("CommandOrControl+Shift+O", () => { if (!panel) return; opaque = !opaque; panel.setOpacity(opaque ? 1 : 0.8); });
   // 第一次執行沒有遊戲時，先打開面板讓使用者知道程式在跑
   panel.once("ready-to-show", () => { if (!inGame) panel.showInactive(); });
   pollLive();
   const langDir = path.join(__dirname, "node_modules", "@tesseract.js-data", "chi_tra", "4.0.0_best_int");
-  try { await scanner.init(langDir); ocrReady = true; } catch (e) { console.error("ocr init", e); }
+  try { await scanner.init(langDir); ocrReady = true; log("ocr ready"); } catch (e) { ocrErr = String(e && e.message || e); log("ocr init", e); toast("讀卡元件載入失敗：" + ocrErr, 10000); }
   scanLoop();
 });
 app.on("will-quit", () => globalShortcut.unregisterAll());
