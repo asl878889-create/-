@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: single column. Champion picker, 4 round tabs, option rows with verdicts, wishlist, item build. */
+*,*::before,*::after{box-sizing:border-box}
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --fg:#14202b; --muted:#5a6b7a; --line:#d5dde4;
   --accent:#0b7a75; --accent-ink:#ffffff; --gold:#8a6a1c; --gold-bg:#f6edd2;
@@ -36,7 +37,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem}
 .stats b{font-family:var(--font-display);font-variant-numeric:tabular-nums}
 .note{background:var(--gold-bg);color:var(--gold);border-radius:8px;padding:10px 12px;font-size:.88rem}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tab{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px;text-align:left;min-width:0}
 .tab b{display:block;font-family:var(--font-display)}
 .tab span{display:block;font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -53,7 +54,10 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .it{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;white-space:nowrap}
 .it img{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
 .arrow{color:var(--muted);margin-right:10px}
+.fit{font-size:.78rem;font-weight:600;color:var(--good-fg);background:var(--good-bg);padding:2px 8px;border-radius:5px;white-space:nowrap}
 .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.verdict:has([data-pick][hidden]){display:none}
+.info:empty{display:none}
 .score{font-family:var(--font-display);font-weight:700;font-size:1.2rem;min-width:3ch;font-variant-numeric:tabular-nums}
 .pill{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:6px}
 .pill.pick{background:var(--accent);color:var(--accent-ink)} .pill.keep{background:var(--good-bg);color:var(--good-fg)}
@@ -89,14 +93,14 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
   <section class="panel" id="wish"></section>
   <section class="panel" id="plan"></section>
 
-  <p class="alert">海克斯表現分數、熱門度與出裝來自 <a href="https://op.gg/lol/modes/aram" target="_blank" rel="noopener">OP.GG</a> 官方資料介面，抓取日期見下方。表現分數是 OP.GG 的綜合指標，不是勝率。熱門度很低的海克斯樣本少，已往英雄平均值修正，避免冷門海克斯分數虛高。出裝來自一般 ARAM 統計，因為 OP.GG 沒有提供大亂鬥專屬出裝，且尚未依你選的海克斯調整。海克斯顏色與效果文字來自 <a href="https://raw.communitydragon.org/latest/" target="_blank" rel="noopener">CommunityDragon</a>。我假設刷新後舊卡拿不回來。</p>
+  <p class="alert">海克斯表現分數、熱門度與出裝來自 <a href="https://op.gg/lol/modes/aram" target="_blank" rel="noopener">OP.GG</a> 官方資料介面，抓取日期見下方。表現分數是 OP.GG 的綜合指標，不是勝率。熱門度很低的海克斯樣本少，已往英雄平均值修正，避免冷門海克斯分數虛高。出裝來自一般 ARAM 統計，因為 OP.GG 沒有提供大亂鬥專屬出裝。第 4～6 件會依你選的海克斯重排：每對上一個海克斯標籤加 2 個百分點勝率，核心三件維持統計。海克斯顏色與效果文字來自 <a href="https://raw.communitydragon.org/latest/" target="_blank" rel="noopener">CommunityDragon</a>。我假設刷新後舊卡拿不回來。</p>
 </main>
 
 <script>
 const TIERZH={silver:"銀",gold:"金",prism:"稜彩",unknown:"?"};
 const TAGZH={ulthaste:"大絕加速",noult:"無法放大絕",ult:"大絕",cdr:"技能加速",ap:"魔攻",ad:"物攻",as:"攻速",crit:"暴擊",onhit:"普攻特效",
   hp:"生命",resist:"雙抗",heal:"治療護盾",trap:"召喚物",dot:"持續傷害",pen:"穿透",mobi:"跑速位移",life:"吸血",mana:"魔力",ctrl:"控場"};
-let CH={},AUG={},NOTES={},META={},ICON={};
+let CH={},AUG={},NOTES={},META={},ITEMS={};
 let S={champ:"",round:0,picks:[null,null,null,null],rows:[[],[],[],[]]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -184,16 +188,16 @@ function updateScores(){
     const o=res[i],score=el.querySelector(".score"),pill=el.querySelector(".pill"),why=el.querySelector(".why");
     el.querySelector("[data-pick]").hidden=!o;el.classList.toggle("best",!!o&&o===best);
     if(!o){score.textContent="";pill.className="pill";pill.textContent="";why.textContent="";return;}
-    const bl=baseline(o.a.tier);score.textContent=o.sc.total.toFixed(1);
+    const bl=baseline(o.a.tier),rel=o.sc.total-model.prior;score.textContent=(rel>=0?"+":"")+rel.toFixed(1);
     let c,t;
     if(o===best){c="pick";t="選這張";}
     else if(o.sc.total<bl&&!o.row.rerolled){c="reroll";t="建議刷新";}
     else if(o.sc.total<bl){c="na";t="偏弱（已刷過）";}
     else{c="keep";t="可留";}
     pill.className="pill "+c;pill.textContent=t;
-    const bits=[o.sc.listed?`修正後表現 ${o.sc.base.toFixed(1)}`:"未收錄（視為低分）"];
+    const bits=[o.sc.listed?`OP.GG 表現比此英雄平均${o.sc.base>=model.prior?"高":"低"} ${Math.abs(o.sc.base-model.prior).toFixed(1)}`:"OP.GG 未收錄（視為低分）"];
     if(o.sc.syn)bits.push(`連動 +${o.sc.syn}：${o.sc.parts.join("；")}`);
-    bits.push(`此英雄${o.a.tier==="unknown"?"":TIERZH[o.a.tier]+"色"}平均 ${bl.toFixed(1)}，低於就建議刷新`);
+    bits.push(`低於此英雄${o.a.tier==="unknown"?"":TIERZH[o.a.tier]+"色"}海克斯平均（${(bl-model.prior>=0?"+":"")+(bl-model.prior).toFixed(1)}）就建議刷新`);
     why.textContent=bits.join("｜");
   });
 }
@@ -204,22 +208,49 @@ function renderWish(){
   const col=t=>names.filter(n=>AUG[n].tier===t).map(n=>({n,s:scoreOf(n,r).total})).sort((a,b)=>b.s-a.s).slice(0,5);
   const sleepers=names.filter(n=>model.adj[n].pop>=.01&&model.adj[n].pop<.05).sort((a,b)=>model.adj[b].perf-model.adj[a].perf).slice(0,5);
   $("wish").innerHTML=`<h2>第 ${r+1} 輪最想抽到</h2>
-   <p class="small muted">此英雄在 OP.GG 表現最好的海克斯，依顏色分組，已計入你前幾輪的選擇。看到就拿。</p>
-   <div class="wish">${["silver","gold","prism"].map(t=>`<div><span class="tier ${t}">${TIERZH[t]}</span><ol>${col(t).map(x=>`<li>${esc(x.n)} <span>${x.s.toFixed(1)}</span></li>`).join("")||"<li class='muted'>無資料</li>"}</ol></div>`).join("")}</div>
-   ${sleepers.length?`<p class="small"><b>冷門高表現（特殊玩法候選，樣本少）：</b>${sleepers.map(n=>`${esc(n)}（${model.adj[n].perf.toFixed(0)}）`).join("、")}</p>`:""}`;
+   <p class="small muted">此英雄在 OP.GG 表現最好的海克斯，依顏色分組，已計入你前幾輪的選擇。數字是「比這個英雄所有海克斯的平均高幾分」：0 是普通，+3 以上算明顯好，負數是偏弱。看到前幾名就拿。</p>
+   <div class="wish">${["silver","gold","prism"].map(t=>`<div><span class="tier ${t}">${TIERZH[t]}</span><ol>${col(t).map(x=>`<li>${esc(x.n)} <span>${(x.s-model.prior>=0?"+":"")+(x.s-model.prior).toFixed(1)}</span></li>`).join("")||"<li class='muted'>無資料</li>"}</ol></div>`).join("")}</div>
+   ${sleepers.length?`<p class="small"><b>冷門高表現（特殊玩法候選，樣本少）：</b>${sleepers.map(n=>`${esc(n)}（未修正 ${(model.adj[n].perf-model.prior>=0?"+":"")+(model.adj[n].perf-model.prior).toFixed(0)}）`).join("、")}</p>`:""}`;
 }
-function itemRow(k,g,total){
+/* 出裝：OP.GG 勝率（小樣本往 50% 修正）＋ 與已選海克斯標籤相符的加分 */
+function pickTags(){
+  const cnt={};S.picks.filter(Boolean).forEach(p=>((AUG[p.name]||{}).tags||[]).forEach(t=>{
+    if(t==="noult"||t==="ult")return;const k=t==="ulthaste"?"cdr":t;cnt[k]=(cnt[k]||0)+1;}));
+  return cnt;
+}
+function itemScore(g,cnt){
+  const wr=(g.win+15)/(g.play+30);let fit=0;const why=[];
+  g.items.forEach(n=>((ITEMS[n]||{}).tags||[]).forEach(t=>{if(cnt[t]){fit+=.02*cnt[t];why.push(TAGZH[t]);}}));
+  return {wr,fit,total:wr+fit,why:[...new Set(why)]};
+}
+const itemIcon=n=>`<span class="it">${(ITEMS[n]||{}).icon?`<img src="${ITEMS[n].icon}" alt="">`:""}${esc(n)}</span>`;
+function itemRow(k,g,extra){
   if(!g)return"";const wr=g.play?g.win/g.play:0;
-  const it=n=>`<span class="it">${ICON[n]?`<img src="${ICON[n]}" alt="">`:""}${esc(n)}</span>`;
-  return`<span class="k">${k}</span><span>${g.items.map(it).join('<span class="arrow">→</span>')}</span><span class="wr">勝率 ${pct(wr)}・${g.play.toLocaleString()} 場</span>`;
+  return`<span class="k">${k}</span><span>${g.items.map(itemIcon).join('<span class="arrow">→</span>')}${extra||""}</span><span class="wr">勝率 ${pct(wr)}・${g.play.toLocaleString()} 場</span>`;
 }
 function renderPlan(){
   const c=champ();
   if(!c){$("plan").innerHTML=`<h2>出裝</h2><p class="muted small">選英雄後顯示。</p>`;return;}
-  const done=S.picks.filter(Boolean).length>=2;
-  $("plan").innerHTML=`<h2>${done?"出裝（第 3 輪前先買好）":"出裝"}</h2>
-   ${done?"":`<p class="small muted">第 2 輪選完前可以先照這個方向買。</p>`}
-   <div class="items">${itemRow("起手",c.starter)}${itemRow("鞋子",c.boots)}${itemRow("核心",c.core)}${(c.fourth||[]).map((g,i)=>itemRow(i?"":"第 4 件",g)).join("")}</div>`;
+  const n=S.picks.filter(Boolean).length,cnt=pickTags(),has=Object.keys(cnt).length>0;
+  const used=new Set([...(c.core?c.core.items:[]),...(c.boots?c.boots.items:[])]);
+  const fitNote=g=>{const f=itemScore(g,cnt);return f.why.length?` <span class="fit">配合海克斯：${f.why.join("、")}</span>`:"";};
+  let rows=itemRow("起手",c.starter)+itemRow("鞋子",c.boots,has?fitNote(c.boots):"")+itemRow("核心",c.core,has?fitNote(c.core):"");
+  const changes=[];
+  [["fourth","第 4 件"],["fifth","第 5 件"],["sixth","第 6 件"]].forEach(([k,label])=>{
+    const cands=(c[k]||[]).filter(g=>!g.items.some(x=>used.has(x)));
+    if(!cands.length)return;
+    const statBest=cands[0];
+    const ranked=cands.map(g=>({g,sc:itemScore(g,cnt)})).sort((a,b)=>b.sc.total-a.sc.total);
+    const best=ranked[0];best.g.items.forEach(x=>used.add(x));
+    if(has&&best.g!==statBest)changes.push(`${label}改成 ${best.g.items.join("、")}（統計第一是 ${statBest.items.join("、")}）`);
+    const alts=ranked.slice(1).map(x=>x.g.items.join("、")).join("、");
+    rows+=itemRow(label,best.g,(has?fitNote(best.g):"")+(alts?` <span class="muted small">其他：${esc(alts)}</span>`:""));
+  });
+  const title=n>=2?"出裝（第 3 輪前先買好）":"出裝";
+  const intro=!n?`<p class="small muted">還沒選海克斯，先照 OP.GG 統計。選了之後，第 4～6 件會依你的海克斯重新排序。</p>`
+    :!has?`<p class="small muted">你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）沒有偵測到魔攻、攻速這類屬性方向，所以出裝維持 OP.GG 統計。</p>`
+    :`<p class="small muted">已依你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）調整：${changes.length?changes.map(esc).join("；"):"統計第一的裝備剛好就最契合，沒有更換"}。</p>`;
+  $("plan").innerHTML=`<h2>${title}</h2>${intro}<div class="items">${rows}</div>`;
 }
 function renderAll(){renderChamp();renderTabs();renderRound();renderWish();renderPlan();}
 
@@ -244,7 +275,7 @@ $("round").addEventListener("click",e=>{
 });
 
 load();
-fetch("item_icons.json").then(r=>r.ok?r.json():{}).then(x=>{ICON=x;if(champ())renderPlan();}).catch(()=>{});
+fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ())renderPlan();}).catch(()=>{});
 Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})))
 .then(([ch,aug,notes])=>{
   META=ch._meta||{};delete ch._meta;CH=ch;NOTES=notes;aug.forEach(a=>AUG[a.name]=a);

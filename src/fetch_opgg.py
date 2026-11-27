@@ -56,16 +56,19 @@ def build(m, key):
                                          "data.core_items.{ids_names[],pick_rate,play,win}",
                                          "data.boots.{ids_names[],pick_rate,play,win}",
                                          "data.starter_items.{ids_names[],pick_rate,play,win}",
-                                         "data.fourth_items[].{ids_names[],pick_rate,play,win}"]})
+                                         "data.fourth_items[].{ids_names[],pick_rate,play,win}",
+                                         "data.fifth_items[].{ids_names[],pick_rate,play,win}",
+                                         "data.sixth_items[].{ids_names[],pick_rate,play,win}"]})
     st = re.search(r'AverageStats\((\d+),([\d.]+)\)', t)
-    groups = [{"items": json.loads(a), "play": int(b), "win": int(c)}
-              for a, b, c in re.findall(r'CoreItems\((\[[^\]]*\]),(\d+),(\d+),[\d.]+\)', t)]
-    # 順序：core, boots, starter, fourth[...]
-    names = ["core", "boots", "starter"]
+    G = r'CoreItems\((\[[^\]]*\]),(\d+),(\d+),[\d.]+\)'
+    grp = lambda x: {"items": json.loads(x[0]), "play": int(x[1]), "win": int(x[2])}
     out = {"games": int(st[1]) if st else 0, "wr": float(st[2]) if st else None}
-    for i, g in enumerate(groups):
-        if i < 3: out[names[i]] = g
-        else: out.setdefault("fourth", []).append(g)
+    # 輸出順序：core, boots, starter（單一），之後依序是 fourth/fifth/sixth 三個 [...] 清單
+    head = re.split(r',\[', t, maxsplit=1)
+    singles = re.findall(G, head[0])
+    for k, g in zip(["core", "boots", "starter"], singles): out[k] = grp(g)
+    lists = re.findall(r'\[((?:CoreItems\([^()]*\),?)+)\]', t)
+    for k, l in zip(["fourth", "fifth", "sixth"], lists): out[k] = [grp(g) for g in re.findall(G, l)]
     return out
 
 def main():
