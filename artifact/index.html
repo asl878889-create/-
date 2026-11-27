@@ -40,8 +40,11 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .tab.done{background:var(--good-bg)} .tab.done span{color:var(--good-fg)}
 .row{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .row.best{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-.check{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px;white-space:nowrap}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.check{flex-direction:row;align-items:center;gap:6px;height:40px;padding:0 4px;white-space:nowrap}
+.check input{margin:0;width:16px;height:16px}
+input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
+input[list]{padding-right:10px}
 .desc{font-size:.86rem}
 .tier{font-weight:700;font-size:.78rem;padding:1px 7px;border-radius:5px;border:1px solid currentColor;margin-right:6px}
 .tier.silver{color:var(--silver)} .tier.gold{color:var(--gold)} .tier.prism{color:var(--prism)}
