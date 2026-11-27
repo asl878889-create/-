@@ -5,6 +5,7 @@
 <style>
 /* Layout: single column. Champion picker, 4 round tabs, option rows with verdicts, wishlist, item build. */
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --fg:#14202b; --muted:#5a6b7a; --line:#d5dde4;
   --accent:#0b7a75; --accent-ink:#ffffff; --gold:#8a6a1c; --gold-bg:#f6edd2;
@@ -54,9 +55,29 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .it{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .it img{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
 .arrow{color:var(--muted)}
+.recap{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.recap li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .archbox:empty{display:none}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rname{font-family:var(--font-display);font-size:1rem;flex:1;min-width:0}
+.aicon{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:#141c28;padding:3px}
+.x{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:32px;height:32px;font-size:1.1rem;line-height:1}
+.picker{display:flex;flex-direction:column;gap:10px}
+.ptools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ptools input{flex:1;min-width:160px;width:auto}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:600}
+.chip.tier-silver{color:var(--silver)} .chip.tier-gold{color:var(--gold)} .chip.tier-prism{color:var(--prism)}
+.chip[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:330px;overflow-y:auto;padding:2px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 4px;font-size:.72rem;line-height:1.25;min-width:0}
+.tile img{width:44px;height:44px;border-radius:6px;background:#141c28;padding:3px}
+.tile span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--good-bg)}
+.noimg{width:44px;height:44px;display:grid!important;place-items:center;background:var(--bg);border-radius:6px}
 .archbox{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
-.arch{display:flex;flex-direction:column;gap:4px}
+.arch{display:flex;flex-direction:column;gap:6px}
+.arch .small{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .firstbuy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:600}
 h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 .fit{font-size:.78rem;font-weight:600;color:var(--good-fg);background:var(--good-bg);padding:2px 8px;border-radius:5px;white-space:nowrap}
@@ -101,6 +122,7 @@ h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="四輪海克斯"></nav>
   <section class="panel" id="round" aria-live="polite"></section>
+  <section class="panel" id="recap" hidden></section>
   <section class="panel" id="wish"></section>
   <section class="panel" id="plan"></section>
 
@@ -112,18 +134,19 @@ const TIERZH={silver:"銀",gold:"金",prism:"稜彩",unknown:"?"};
 const TAGZH={ulthaste:"大絕加速",noult:"無法放大絕",ult:"大絕",cdr:"技能加速",ap:"魔攻",ad:"物攻",as:"攻速",crit:"暴擊",onhit:"普攻特效",
   hp:"生命",resist:"雙抗",heal:"治療護盾",trap:"召喚物",dot:"持續傷害",pen:"穿透",mobi:"跑速位移",life:"吸血",mana:"魔力",ctrl:"控場"};
 let CH={},AUG={},NOTES={},META={},ITEMS={};
-let S={champ:"",round:0,picks:[null,null,null,null],rows:[[],[],[],[]]};
+let S={champ:"",round:0,picks:[null,null,null,null],rows:[[],[],[],[]],colors:["gold","gold","gold","gold"]};
+let AICON={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct=x=>(x*100).toFixed(1)+"%";
 function load(){try{const s=localStorage.getItem("mh_state3");if(s)S=Object.assign(S,JSON.parse(s));}catch(_){}}
 function save(){try{localStorage.setItem("mh_state3",JSON.stringify(S));}catch(_){}}
 const newRow=()=>({name:"",rerolled:false});
-function ensureRows(r){while(S.rows[r].length<3)S.rows[r].push(newRow());}
+function ensureRows(r){}
 const champ=()=>CH[S.champ]||null;
 
 const ARCH=[
- {n:"大絕流",t:["ulthaste"]},{n:"技能轟炸流",t:["cdr","mana"]},{n:"魔攻爆發流",t:["ap","pen"]},
+ {n:"大絕流",t:["ulthaste"]},{n:"技能轟炸流",t:["cdr","mana"]},{n:"魔攻爆發流",t:["ap"]},{n:"穿透流",t:["pen"]},
  {n:"普攻特效流",t:["onhit","as"]},{n:"暴擊流",t:["crit","ad"]},{n:"燃燒流",t:["dot"]},
  {n:"坦克流",t:["hp","resist"]},{n:"治療護盾流",t:["heal"]},{n:"吸血續戰流",t:["life"]},
  {n:"跑速游擊流",t:["mobi"]},{n:"控場流",t:["ctrl"]},{n:"召喚物流",t:["trap"]}];
@@ -153,9 +176,9 @@ function renderArch(){
   if(!rows.length){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="sub">畫面上的海克斯可以走的流派</h3>`+rows.map(n=>{
     const ar=archOf(n);
-    if(!ar.length){const f=firstItem([]);return`<div class="arch"><b>${esc(n)}</b>：通用型，沒有明確流派。第一件大裝照統計：${f?itemIcon(f.n):"—"}</div>`;}
+    if(!ar.length){const f=firstItem([]);return`<div class="arch"><div><b>${esc(n)}</b> → <span class="muted">通用型，沒有明確流派</span></div><div class="small">第一件大裝：${f?itemIcon(f.n):"—"}<span class="muted">（照統計核心）</span></div></div>`;}
     const f=firstItem(ar),fu=followUps(n,ar);
-    return`<div class="arch"><b>${esc(n)}</b> → <span class="fit">${ar.map(a=>a.n).join("／")}</span>
+    return`<div class="arch"><div><b>${esc(n)}</b> → <span class="fit">${ar.map(a=>a.n).join("／")}</span></div>
       <div class="small">第一件大裝：${f?itemIcon(f.n):"—"}${f&&f.hit.length?`<span class="muted">（${f.hit.map(t=>TAGZH[t]).join("、")}）</span>`:'<span class="muted">（此英雄的出裝候選裡沒有這類裝備，照統計核心）</span>'}</div>
       <div class="small">後續找：${fu.length?fu.map(x=>`${esc(x)} <span class="muted">${rel(model.adj[x].adj)}</span>`).join("、"):"<span class='muted'>此英雄 OP.GG 沒有同方向的高表現海克斯</span>"}</div></div>`;
   }).join("");
@@ -171,10 +194,13 @@ function buildModel(){
   const adj={};c.augs.forEach(x=>adj[x.name]={perf:x.perf,pop:x.pop,adj:(x.perf*x.pop+prior*K)/(x.pop+K)});
   const vals=Object.values(adj).map(x=>x.adj);
   const floor=Math.min(...vals)-3;
-  // 英雄偏好方向：表現前 15 名的效果標籤
-  const top=Object.entries(adj).sort((a,b)=>b[1].adj-a[1].adj).slice(0,15);
-  const dir={};top.forEach(([n])=>((AUG[n]||{}).tags||[]).forEach(t=>dir[t]=(dir[t]||0)+1/15));
-  model={prior,adj,floor,dir};
+  // 英雄方向：OP.GG 出裝（核心、第 4、5 件）的裝備屬性，依場數加權
+  const dir={};let w=0;
+  [c.core,...(c.fourth||[]),...(c.fifth||[])].filter(Boolean).forEach(g=>{
+    w+=g.play;const tg=new Set(g.items.flatMap(n=>(ITEMS[n]||{}).tags||[]));tg.forEach(t=>dir[t]=(dir[t]||0)+g.play);});
+  Object.keys(dir).forEach(t=>dir[t]/=w||1);
+  const rank=Object.entries(adj).sort((a,b)=>b[1].adj-a[1].adj).map(([n])=>n);
+  model={prior,adj,floor,dir,rank};
 }
 function scoreOf(name,r){
   const a=model.adj[name];
@@ -182,7 +208,7 @@ function scoreOf(name,r){
   let syn=0;const parts=[];
   if(r>0){const tags=(AUG[name]||{}).tags||[];let n=0;
     S.picks.slice(0,r).filter(Boolean).forEach(p=>{
-      const shared=((AUG[p.name]||{}).tags||[]).filter(t=>tags.includes(t)&&(model.dir[t]||0)>=.13&&t!=="noult");
+      const shared=((AUG[p.name]||{}).tags||[]).filter(t=>tags.includes(t)&&(model.dir[itemTag(t)]||0)>=.25&&t!=="noult");
       if(shared.length&&n<2){syn+=2;n++;parts.push(`與「${p.name}」同方向（${shared.map(t=>TAGZH[t]).join("、")}）`);}
     });}
   return {total:base+syn,base,syn,parts,listed:!!a};
@@ -196,9 +222,9 @@ function baseline(tier){
 function renderChamp(){
   const c=champ();
   if(!c){$("cinfo").innerHTML=`<p class="small muted">${S.champ?"找不到這個英雄，請從清單挑選。":"選好英雄後，下面的評分、最想抽到和出裝都會換成該英雄的數據。"}</p>`;return;}
-  const dir=Object.entries(model?model.dir:{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t])=>TAGZH[t]);
+  const dir=Object.entries(model?model.dir:{}).filter(([,v])=>v>=.25).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t])=>TAGZH[t]);
   const note=NOTES[c.key];
-  $("cinfo").innerHTML=`<div class="stats"><span>ARAM 場數 <b>${(c.games||0).toLocaleString()}</b></span><span>勝率 <b>${c.wr!=null?pct(c.wr):"—"}</b></span><span>OP.GG 收錄海克斯 <b>${(c.augs||[]).length}</b></span>${dir.length?`<span>高表現海克斯常見方向：<b>${dir.join("、")}</b></span>`:""}</div>
+  $("cinfo").innerHTML=`<div class="stats"><span>ARAM 場數 <b>${(c.games||0).toLocaleString()}</b></span><span>勝率 <b>${c.wr!=null?pct(c.wr):"—"}</b></span><span>OP.GG 收錄海克斯 <b>${(c.augs||[]).length}</b></span>${dir.length?`<span>出裝方向：<b>${dir.join("、")}</b></span>`:""}</div>
    ${note?`<p class="note"><b>特殊玩法：</b>${esc(note.text)}${note.src?` <span class="small">（${esc(note.src)}）</span>`:""}</p>`:""}`;
 }
 function renderTabs(){
@@ -208,41 +234,61 @@ function rowInfo(row){
   const n=row.name.trim(),a=AUG[n];if(!n)return"";
   if(!a)return`<p class="desc muted">找不到「${esc(n)}」，請從清單挑選正確名稱。</p>`;
   const m=model&&model.adj[n];
-  return`<p class="desc"><span class="tier ${a.tier}">${TIERZH[a.tier]}</span>${esc(a.desc||"（遊戲資料沒有這個海克斯的說明，可能是新加入的）")}</p>
+  return`<p class="desc"><span class="tier ${a.tier}">${TIERZH[a.tier]}</span>${esc(a.desc||"（找不到這個海克斯的說明）")}${a.desc&&!a.exact?' <span class="muted small">（數值以遊戲內為準）</span>':""}</p>
    <p class="small muted">${m?`OP.GG：表現 ${m.perf.toFixed(1)}，熱門度 ${pct(m.pop)}${m.pop<.03?"（樣本少）":""}`:"OP.GG 沒有收錄這個海克斯在此英雄的數據，代表評級偏低"}</p>`;
 }
+let QUERY="";
+function renderRows(){
+  const r=S.round,box=$("rows");box.innerHTML="";
+  if(!S.rows[r].length){box.innerHTML=`<p class="small muted">從下面點你畫面上看到的海克斯（最多 8 個，刷新後的新卡也點進來）。</p>`;}
+  S.rows[r].forEach((row,i)=>{
+    const el=document.createElement("div");el.className="row";el.dataset.i=i;const ic=AICON[row.name];
+    el.innerHTML=`<div class="rhead">${ic?`<img class="aicon" src="${ic}" alt="">`:""}<b class="rname">${esc(row.name)}</b>
+      <label class="check"><input type="checkbox" data-f="rerolled"${row.rerolled?" checked":""}>已刷新過</label>
+      <button class="x" type="button" data-del aria-label="移除">×</button></div>
+      <div class="info">${rowInfo(row)}</div>
+      <div class="verdict"><span class="score"></span><span class="pill"></span><button class="btn primary" type="button" data-pick style="margin-left:auto">選這個</button><span class="why"></span></div>`;
+    box.appendChild(el);
+  });
+  updateScores();
+}
+function renderPicker(){
+  const r=S.round,box=$("picker");if(!box)return;
+  const col=S.colors[r]||"gold",chosen=new Set(S.rows[r].map(x=>x.name));
+  const q=QUERY.trim();
+  const list=Object.keys(AUG).filter(n=>(q?n.includes(q):(AUG[n].tier===col||AUG[n].tier==="unknown"&&col==="gold")))
+    .map(n=>({n,s:model.adj[n]?model.adj[n].adj:model.floor})).sort((a,b)=>b.s-a.s);
+  box.innerHTML=`<div class="ptools"><div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${!q&&col===t}">${TIERZH[t]}</button>`).join("")}</div>
+    <input type="text" id="aq" placeholder="或打幾個字搜尋" value="${esc(QUERY)}" autocomplete="off"></div>
+    <div class="grid">${list.map(x=>`<button type="button" class="tile${chosen.has(x.n)?" on":""}" data-aug="${esc(x.n)}" title="${esc(x.n)}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:'<span class="noimg">?</span>'}<span>${esc(x.n)}</span></button>`).join("")||'<p class="small muted">找不到符合的海克斯。</p>'}</div>`;
+}
 function renderRound(){
-  const r=S.round;ensureRows(r);const p=S.picks[r];
+  const r=S.round;S.rows[r]=S.rows[r].filter(x=>x.name&&x.name.trim());const p=S.picks[r];
   if(!model){$("round").innerHTML=`<h2>第 ${r+1} 輪</h2><p class="muted">先在上面選英雄。</p>`;return;}
   $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"":"（已計入前 "+r+" 輪）"}</h2>
    ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
+   ${p?"":'<div id="picker" class="picker"></div>'}
    <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
    ${r===0?'<div id="arch" class="archbox"></div>':""}
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="addrow">＋ 新增選項（刷新後的卡、第 7、8 個選項）</button>
-   <button class="btn" type="button" id="reset">這把重來</button></div>`;
-  S.rows[r].forEach((row,i)=>{
-    const el=document.createElement("div");el.className="row";el.dataset.i=i;
-    el.innerHTML=`<div class="fields"><label>海克斯名稱<input type="text" list="augs" data-f="name" value="${esc(row.name)}" autocomplete="off" placeholder="輸入看到的海克斯"></label>
-      <label class="check"><input type="checkbox" data-f="rerolled"${row.rerolled?" checked":""}>已刷新過</label></div>
-      <div class="info">${rowInfo(row)}</div>
-      <div class="verdict"><span class="score"></span><span class="pill"></span><button class="btn primary" type="button" data-pick style="margin-left:auto">選這個</button><span class="why"></span></div>`;
-    $("rows").appendChild(el);
-  });
-  updateScores();
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="reset">這把重來</button></div>`;
+  renderRows();renderPicker();
 }
 function updateScores(){
   if(!model)return;const r=S.round,els=[...document.querySelectorAll("#rows .row")];
   if(r===0)renderArch();
   const res=els.map((el,i)=>{const row=S.rows[r][i],n=row.name.trim();return AUG[n]?{row,n,a:AUG[n],sc:scoreOf(n,r)}:null;});
   const valid=res.filter(Boolean);
-  const best=valid.length>1?valid.reduce((x,y)=>y.sc.total>x.sc.total?y:x):null;
+  const top=valid.length>1?valid.reduce((x,y)=>y.sc.total>x.sc.total?y:x):null;
+  const best=top&&top.sc.listed?top:null;   // 全部都沒被 OP.GG 收錄時，不硬挑一張
   els.forEach((el,i)=>{
     const o=res[i],score=el.querySelector(".score"),pill=el.querySelector(".pill"),why=el.querySelector(".why");
     el.querySelector("[data-pick]").hidden=!o;el.classList.toggle("best",!!o&&o===best);
     if(!o){score.textContent="";pill.className="pill";pill.textContent="";why.textContent="";return;}
     const bl=baseline(o.a.tier),rel=o.sc.total-model.prior;score.textContent=(rel>=0?"+":"")+rel.toFixed(1);
     let c,t;
+    const noReroll=valid.every(v=>v.row.rerolled);
     if(o===best){c="pick";t="選這張";}
+    else if(!best&&top&&o===top&&noReroll){c="keep";t="都沒被收錄，勉強選這張";}
     else if(o.sc.total<bl&&!o.row.rerolled){c="reroll";t="建議刷新";}
     else if(o.sc.total<bl){c="na";t="偏弱（已刷過）";}
     else{c="keep";t="可留";}
@@ -306,7 +352,23 @@ function renderPlan(){
     :`<p class="small muted">已依你選的海克斯（${S.picks.filter(Boolean).map(p=>esc(p.name)).join("、")}）調整：${changes.length?changes.map(esc).join("；"):"統計第一的裝備剛好就最契合，沒有更換"}。</p>`);
   $("plan").innerHTML=`<h2>${title}</h2>${intro}${n===1?'<p class="small muted">其餘裝備第 2 輪選完會依兩個海克斯重新排序。</p>':""}<div class="items">${rows}</div>`;
 }
-function renderAll(){renderChamp();renderTabs();renderRound();renderWish();renderPlan();}
+function renderRecap(){
+  const box=$("recap"),picks=S.picks.map((p,i)=>p&&{...p,r:i}).filter(Boolean);
+  if(!model||!picks.length){box.hidden=true;return;}
+  box.hidden=false;const N=model.rank.length;
+  const lines=picks.map(p=>{
+    const k=model.rank.indexOf(p.name),me=scoreOf(p.name,p.r).total;
+    const pos=k<0?`<span class="pill na">OP.GG 未收錄</span>`:`<span class="pill ${k<N*.25?"keep":k<N*.6?"":"reroll"}">第 ${k+1} / ${N} 名</span>`;
+    const alts=S.rows[p.r].map(x=>x.name.trim()).filter(n=>n&&n!==p.name&&AUG[n]).map(n=>({n,s:scoreOf(n,p.r).total})).sort((a,b)=>b.s-a.s);
+    const better=alts.length&&alts[0].s>me+1?`<span class="small">當時畫面上更好的是 <b>${esc(alts[0].n)}</b>（${rel(alts[0].s)}）</span>`:"";
+    return`<li><b>第 ${p.r+1} 輪 ${esc(p.name)}</b> <span class="muted">${rel(me)}</span> ${pos} ${better}</li>`;
+  }).join("");
+  const avg=picks.reduce((a,p)=>a+scoreOf(p.name,p.r).total-model.prior,0)/picks.length;
+  box.innerHTML=`<h2>${picks.length===4?"這把回顧":"目前選擇"}</h2>
+   <p class="small muted">名次是這個海克斯在此英雄 OP.GG 收錄的 ${N} 個裡排第幾；分數同上，0 是普通。${picks.length===4?`這把平均 <b>${(avg>=0?"+":"")+avg.toFixed(1)}</b>，${avg>=2?"選得不錯":avg>=0?"中規中矩":"整體偏弱，下次多用刷新"}。`:""}</p>
+   <ul class="recap">${lines}</ul>`;
+}
+function renderAll(){renderChamp();renderTabs();renderRound();renderRecap();renderWish();renderPlan();}
 
 $("champ").addEventListener("input",e=>{
   const v=e.target.value.trim();const hit=Object.values(CH).find(c=>c.name===v||c.key.toLowerCase()===v.toLowerCase());
@@ -315,21 +377,30 @@ $("champ").addEventListener("input",e=>{
 });
 $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.dataset.r;save();renderTabs();renderRound();renderWish();};
 $("round").addEventListener("input",e=>{
+  if(e.target.id==="aq"){QUERY=e.target.value;const pos=e.target.selectionStart;renderPicker();const q=$("aq");q.focus();q.setSelectionRange(pos,pos);return;}
   const el=e.target.closest(".row"),f=e.target.dataset.f;if(!el||!f)return;
   const row=S.rows[S.round][+el.dataset.i];
-  if(f==="rerolled")row.rerolled=e.target.checked;else{row.name=e.target.value;el.querySelector(".info").innerHTML=rowInfo(row);}
+  if(f==="rerolled")row.rerolled=e.target.checked;
   save();updateScores();
 });
 $("round").addEventListener("click",e=>{
   const el=e.target.closest(".row");
-  if(e.target.closest("[data-pick]")&&el){S.picks[S.round]={name:S.rows[S.round][+el.dataset.i].name.trim()};if(S.round<3)S.round++;save();renderAll();return;}
-  if(e.target.id==="addrow"){S.rows[S.round].push(newRow());save();renderRound();return;}
+  const tile=e.target.closest(".tile");
+  if(tile){const n=tile.dataset.aug,rows=S.rows[S.round],i=rows.findIndex(x=>x.name===n);
+    if(i>=0)rows.splice(i,1);else if(rows.length<8)rows.push({name:n,rerolled:false});
+    tile.classList.toggle("on",i<0);save();renderRows();return;}
+  const ch=e.target.closest("[data-col]");
+  if(ch){S.colors[S.round]=ch.dataset.col;QUERY="";save();renderPicker();return;}
+  if(e.target.closest("[data-del]")&&el){S.rows[S.round].splice(+el.dataset.i,1);save();renderRows();renderPicker();return;}
+  if(e.target.closest("[data-pick]")&&el){S.picks[S.round]={name:S.rows[S.round][+el.dataset.i].name.trim()};
+    if(S.round<3){S.round++;S.colors[S.round]=S.colors[S.round]||S.colors[S.round-1];}QUERY="";save();renderAll();return;}
   if(e.target.id==="unlock"){for(let k=S.round;k<4;k++)S.picks[k]=null;save();renderAll();return;}
-  if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;save();renderAll();}
+  if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;QUERY="";save();renderAll();}
 });
 
 load();
-fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ())renderPlan();}).catch(()=>{});
+fetch("aug_icons.json").then(r=>r.ok?r.json():{}).then(x=>{AICON=x;if(model){renderRows();renderPicker();}}).catch(()=>{});
+fetch("items.json").then(r=>r.ok?r.json():{}).then(x=>{ITEMS=x;if(champ()&&Object.keys(AUG).length){buildModel();renderAll();}}).catch(()=>{});
 Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})))
 .then(([ch,aug,notes])=>{
   META=ch._meta||{};delete ch._meta;CH=ch;NOTES=notes;aug.forEach(a=>AUG[a.name]=a);

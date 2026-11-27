@@ -24,3 +24,10 @@ python3 src/advisor.py --champion Teemo --style shroom_field
 - `python3 src/check_opgg.py`：加上抓取日期並檢查海克斯名稱對應
 - `python3 src/fetch_item_icons.py`：從 Data Dragon 下載出裝用到的裝備圖示 → `data/item_icons.json`
 - `data/notes.json`：英雄特殊玩法備註（手動維護）
+
+## 海克斯說明與圖示（重建順序）
+1. `python3 src/fetch_augments.py` → `data/cdragon_augments.json`（清單、顏色、原文）
+2. `python3 src/fetch_opgg_aug_desc.py` → `data/opgg_aug_desc.json`（OP.GG 說明，含數字）
+3. `python3 src/fetch_kiwi_values.py` → `data/kiwi_desc.json`（從遊戲設定檔還原數字）
+4. `python3 src/build_augments.py` → `data/mayhem_augments.json`（合併；標籤錯誤寫進 `data/tag_overrides.json`）
+5. `python3 src/fetch_aug_icons.py` → `data/aug_icons.json`（點選用的海克斯圖示）

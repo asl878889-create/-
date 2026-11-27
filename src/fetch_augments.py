@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""從 CommunityDragon 抓海克斯大亂鬥 (KIWI) 海克斯：繁中名稱、顏色、效果文字，輸出 data/mayhem_augments.json。
+"""從 CommunityDragon 抓海克斯大亂鬥 (KIWI) 海克斯：繁中名稱、顏色、效果文字，輸出 data/cdragon_augments.json（再由 build_augments.py 合併）。
 用法: python3 src/fetch_augments.py   （約下載 33MB 字串表）"""
 import json, re, sys, urllib.request
 from pathlib import Path
@@ -8,7 +8,7 @@ from tag_augments import tag
 
 BASE = "https://raw.communitydragon.org/latest"
 GD = f"{BASE}/plugins/rcp-be-lol-game-data/global/zh_tw/v1"
-OUT = Path(__file__).resolve().parent.parent / "data" / "mayhem_augments.json"
+OUT = Path(__file__).resolve().parent.parent / "data" / "cdragon_augments.json"
 RARITY = {"kSilver": "silver", "kGold": "gold", "kPrismatic": "prism"}
 
 def get(url):
