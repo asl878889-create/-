@@ -36,7 +36,7 @@ fs.copyFileSync(path.join(ROOT, "artifact", "icons", "icon-512.png"), path.join(
     electronVersion: "33.2.1",
     asar: false, // tesseract 的 worker 與 wasm 需要實體檔案
     overwrite: true,
-    ignore: [/^\/dist/, /^\/build\.js$/, /^\/\.gitignore$/, /chi_tra\/4\.0\.0\//, /^\/node_modules\/(electron|@electron|resedit|playwright)/],
+    ignore: [/^\/dist/, /^\/build\.js$/, /^\/publish_update\.js$/, /^\/\.gitignore$/, /chi_tra\/4\.0\.0\//, /^\/node_modules\/(electron|@electron|resedit|playwright)/],
     win32metadata: { ProductName: "大亂鬥助手", FileDescription: "大亂鬥助手" },
   });
 

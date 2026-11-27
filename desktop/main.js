@@ -6,6 +6,7 @@ const { app, BrowserWindow, globalShortcut, ipcMain, screen, desktopCapturer, Tr
 const https = require("https");
 const path = require("path");
 const scanner = require("./scanner");
+const updater = require("./updater");
 
 const LIVE = { host: "127.0.0.1", port: 2999, path: "/liveclientdata/allgamedata" };
 const agent = new https.Agent({ rejectUnauthorized: false }); // 遊戲本機自簽憑證
@@ -232,10 +233,25 @@ app.whenReady().then(async () => {
   // 第一次執行沒有遊戲時，先打開面板讓使用者知道程式在跑
   panel.once("ready-to-show", () => { if (!inGame) panel.showInactive(); });
   pollLive();
+  setTimeout(autoUpdate, 4000);
   const langDir = path.join(__dirname, "node_modules", "@tesseract.js-data", "chi_tra", "4.0.0_best_int");
   try { await scanner.init(langDir); ocrReady = true; log("ocr ready"); } catch (e) { ocrErr = String(e && e.message || e); log("ocr init", e); toast("讀卡元件載入失敗：" + ocrErr, 10000); }
   scanLoop();
 });
+/* ---------- 自動更新（不在遊戲中才更新，更新完自動重開） ---------- */
+async function autoUpdate() {
+  if (!inGame) {
+    try {
+      const r = await updater.check(__dirname, log);
+      if (r.updated) {
+        toast(`大亂鬥助手已更新${r.version ? "到 " + r.version : ""}，重新啟動中…${r.notes ? "（" + r.notes + "）" : ""}`, 3000);
+        setTimeout(() => { app.isQuitting = true; app.relaunch(); app.exit(0); }, 2500);
+        return;
+      }
+    } catch (e) { log("update check failed", String(e && e.message || e)); }
+  }
+  setTimeout(autoUpdate, 20 * 60 * 1000);
+}
 app.on("will-quit", () => globalShortcut.unregisterAll());
 app.on("before-quit", () => { app.isQuitting = true; });
 app.on("window-all-closed", () => {});
