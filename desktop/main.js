@@ -151,7 +151,7 @@ async function scanOnce(diag) {
     const lines = await scanner.recognize(cap.png);
     const found = scanner.matchCards(lines, NAMES);
     let row = pickRow(found, cap.height);
-    if (!row.length && found.length === 1 && found[0].score >= 0.9) row = found;   // 只讀到一張但很確定，也標
+    if (diag && !row.length && found.length === 1 && found[0].score >= 0.9) row = found;   // 手動讀卡時只讀到一張也標
     if (diag) {
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       try {
@@ -181,6 +181,7 @@ async function scanOnce(diag) {
       session.last = cards;
       send(panel, "cards", cards);
     } else if (session) {
+      send(overlay, "cards", []);   // 一沒看到卡片就先收標籤
       // 連續幾次沒看到卡片 = 已經選完
       if (++misses >= 2) {
         send(panel, "closed", { names: (session.last || []).map((c) => c.name) });
@@ -194,7 +195,7 @@ async function scanOnce(diag) {
 }
 function scanLoop() {
   const active = inGame || TEST;
-  (active ? scanOnce() : Promise.resolve()).finally(() => setTimeout(scanLoop, session ? 700 : 1500));
+  (active ? scanOnce() : Promise.resolve()).finally(() => setTimeout(scanLoop, session ? 250 : 1200));
 }
 
 /* ---------- IPC ---------- */
