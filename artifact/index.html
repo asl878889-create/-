@@ -51,9 +51,9 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .desc{font-size:.86rem}
 .tier{font-weight:700;font-size:.78rem;padding:1px 7px;border-radius:5px;border:1px solid currentColor;margin-right:6px}
 .tier.silver{color:var(--silver)} .tier.gold{color:var(--gold)} .tier.prism{color:var(--prism)} .tier.unknown{color:var(--muted)}
-.it{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;white-space:nowrap}
+.it{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .it img{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
-.arrow{color:var(--muted);margin-right:10px}
+.arrow{color:var(--muted)}
 .archbox:empty{display:none}
 .archbox{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .arch{display:flex;flex-direction:column;gap:4px}
@@ -74,9 +74,16 @@ h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
 .wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .wish ol{margin:6px 0 0;padding-left:1.2em;font-size:.88rem}
 .wish li span{color:var(--muted);font-variant-numeric:tabular-nums}
-.items{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;font-size:.9rem;align-items:baseline}
-.items .k{color:var(--muted);font-size:.8rem;font-weight:600}
-.items .wr{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;text-align:right}
+.items{display:flex;flex-direction:column;font-size:.9rem}
+.irow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 9.5em;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.irow:first-child{border-top:0}
+.irow .k{color:var(--muted);font-size:.8rem;font-weight:600}
+.irow .main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.irow .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.irow .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.8rem}
+.irow .meta:empty{display:none}
+.irow .wr{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;text-align:right;line-height:1.4}
+@media (max-width:560px){.irow{grid-template-columns:3.5em minmax(0,1fr);align-items:start}.irow .k{padding-top:8px}.irow .wr{grid-column:2;text-align:left}}
 .alert{border-left:3px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted);font-size:.85rem}
 .alert a{color:var(--accent)}
 @media (max-width:560px){.wish{grid-template-columns:1fr}.tab span{display:none}}
@@ -271,7 +278,7 @@ function itemScore(g,cnt){
 const itemIcon=n=>`<span class="it">${(ITEMS[n]||{}).icon?`<img src="${ITEMS[n].icon}" alt="">`:""}${esc(n)}</span>`;
 function itemRow(k,g,extra){
   if(!g)return"";const wr=g.play?g.win/g.play:0;
-  return`<span class="k">${k}</span><span>${g.items.map(itemIcon).join('<span class="arrow">→</span>')}${extra||""}</span><span class="wr">勝率 ${pct(wr)}・${g.play.toLocaleString()} 場</span>`;
+  return`<div class="irow"><span class="k">${k}</span><div class="main"><div class="line">${g.items.map(itemIcon).join('<span class="arrow">→</span>')}</div><div class="meta">${(extra||"").trim()}</div></div><span class="wr">勝率 ${pct(wr)}<br>${g.play.toLocaleString()} 場</span></div>`;
 }
 function renderPlan(){
   const c=champ();
