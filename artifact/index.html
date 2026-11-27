@@ -162,6 +162,7 @@ function renderRound(){
   const r=S.round;ensureRows(r);const p=S.picks[r];
   $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"（只看玩法）":"（已計入前 "+r+" 輪的選擇）"}</h2>
    ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
+   ${S.example&&r===0?`<p class="alert">下面三張是示範用的範例，不是遊戲抽到的。把名稱改成你這輪實際看到的海克斯，或 <button class="btn" type="button" id="clearex">清空範例</button></p>`:""}
    <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="addrow">＋ 新增選項（刷新後的卡、第 7、8 個選項）</button>
    <button class="btn" type="button" id="reset">全部重來</button></div>`;
@@ -227,6 +228,7 @@ $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.d
 $("round").addEventListener("input",e=>{
   const el=e.target.closest(".row"),f=e.target.dataset.f;if(!el||!f)return;
   const row=S.rows[S.round][+el.dataset.i];
+  if(S.example){S.example=false;const n=document.querySelector("#round .alert");if(n)n.remove();}
   if(f==="rerolled")row.rerolled=e.target.checked;
   else{row.name=e.target.value;el.querySelector(".info").innerHTML=rowInner(row);}
   save();updateScores();
@@ -241,7 +243,7 @@ $("round").addEventListener("click",e=>{
     S.picks[S.round]={name:n};if(S.round<3)S.round++;clearCache();save();renderAll();return;}
   if(e.target.id==="addrow"){S.rows[S.round].push(newRow());save();renderRound();return;}
   if(e.target.id==="unlock"){for(let k=S.round;k<4;k++)S.picks[k]=null;clearCache();save();renderAll();return;}
-  if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;clearCache();save();renderAll();}
+  if(e.target.id==="reset"||e.target.id==="clearex"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;S.example=false;clearCache();save();renderAll();}
 });
 
 load();
@@ -249,7 +251,7 @@ fetch("augments.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json
   list.forEach(a=>AUG[a.name]={tier:a.tier,desc:a.desc,src:a.src,tags:a.tags});
   const dl=document.createElement("datalist");dl.id="names";
   dl.innerHTML=Object.keys(AUG).sort().map(n=>`<option value="${esc(n)}">`).join("");document.body.appendChild(dl);
-  if(!S.rows[0].some(x=>x.name)&&!S.picks.some(Boolean)){S.rows[0]=[{name:"大絕循環",rerolled:false},{name:"基本功夫",rerolled:false},{name:"蠻力重擊",rerolled:false}];}
+  if(!S.rows[0].some(x=>x.name)&&!S.picks.some(Boolean)){S.rows[0]=[{name:"大絕循環",rerolled:false},{name:"基本功夫",rerolled:false},{name:"蠻力重擊",rerolled:false}];S.example=true;}
   renderAll();
 }).catch(err=>{$("round").innerHTML=`<p>海克斯資料載入失敗（${esc(err.message)}）。請重新整理頁面。</p>`;});
 renderStyleSelect();renderTabs();
