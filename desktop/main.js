@@ -107,7 +107,8 @@ async function capture() {
   const W = Math.round(d.bounds.width * sf), H = Math.round(d.bounds.height * sf);
   if (TEST_IMG) {
     let img = nativeImage.createFromPath(TEST_IMG), size = img.getSize();
-    if (TEST_CLOSE && Date.now() - T0 > TEST_CLOSE) img = nativeImage.createFromBitmap(Buffer.alloc(size.width * size.height * 4), size);
+    const dt = Date.now() - T0;
+    if (TEST_CLOSE && dt > TEST_CLOSE && !(process.argv.includes("--test-reopen") && dt > TEST_CLOSE + 6000)) img = nativeImage.createFromBitmap(Buffer.alloc(size.width * size.height * 4), size);
     const rect = { x: Math.round(size.width * REGION.x), y: Math.round(size.height * REGION.y), width: Math.round(size.width * REGION.w), height: Math.round(size.height * REGION.h) };
     return { png: img.crop(rect).toPNG(), rect, toDip: size.width / d.bounds.width, height: size.height, width: size.width };
   }
