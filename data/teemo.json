@@ -1,30 +1,37 @@
 {
   "champion": "Teemo",
   "name_zh": "提摩",
+  "data_note": "augments_sourced 來自 metasrc/u.gg/blitz 的勝率統計（各站版本與評級不一致，需自行對照當前版本）。augments_style 與 verified=false 的項目是玩法推測，尚未在遊戲內驗證。",
   "playstyles": [
     {
       "id": "shroom_field",
-      "name_zh": "蘑菇陣（家裡種蘑菇）",
-      "goal": "用大量毒蘑菇封鎖地圖、持續毒傷，讓敵人不敢走位",
-      "augments_priority": [
-        "蘑菇相關／陷阱類強化（最優先）",
-        "技能急速／冷卻縮減類",
-        "持續傷害（燃燒、毒）類",
-        "額外充能／額外彈藥類"
+      "name_zh": "蘑菇陣（到處種蘑菇）",
+      "goal": "用大量蘑菇封鎖地圖、持續毒傷",
+      "augments_sourced": [
+        {"en": "Eureka", "zh": "靈光一閃", "why": "多站列為棱鏡級推薦，常見於需要技能急速的法系構型", "verified": true},
+        {"en": "Infernal Conduit", "zh": null, "why": "blitz/metasrc 推薦，持續傷害類", "verified": true}
       ],
-      "items_priority": [
-        "技能急速（縮短蘑菇充能時間）",
-        "法術強度（毒傷、蘑菇傷害）",
-        "魔法穿透"
+      "augments_style": [
+        {"hint": "名稱或說明含 蘑菇／陷阱／額外充能 的強化", "verified": false},
+        {"hint": "技能急速／冷卻縮減類（縮短蘑菇充能）", "verified": false}
       ],
-      "notes": "海克斯與裝備名稱請依當前版本實際內容校正；此為框架資料。"
+      "items_sourced": ["Malignance", "Nashor's Tooth", "Riftmaker", "Sorcerer's Shoes"],
+      "items_style": ["優先技能急速與法強；蘑菇傷害吃法強"],
+      "verified": false
     },
     {
-      "id": "poison_burst",
-      "name": "毒傷爆發",
-      "goal": "吹箭疊毒＋蘑菇爆發",
-      "augments_priority": ["法強加成", "魔法穿透", "攻速轉傷害"],
-      "items_priority": ["法強", "魔穿", "生存"]
+      "id": "stats_meta",
+      "name_zh": "統計高勝率（不論玩法）",
+      "goal": "照勝率榜選",
+      "augments_sourced": [
+        {"en": "Twin Fire", "zh": "雙響炮", "why": "metasrc S+", "verified": true},
+        {"en": "Hand of Baron", "zh": null, "why": "u.gg S+", "verified": true},
+        {"en": "Infinite Recursion", "zh": null, "why": "u.gg / metasrc", "verified": true},
+        {"en": "Eureka", "zh": "靈光一閃", "why": "多站推薦", "verified": true}
+      ],
+      "items_sourced": ["Nashor's Tooth", "Blade of the Ruined King", "Statikk Shiv", "Malignance"],
+      "items_style": [],
+      "verified": true
     }
   ]
 }

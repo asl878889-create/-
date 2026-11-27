@@ -1,0 +1,26 @@
+{
+  "_note": "通用職業模板，適用任何沒有專屬資料的英雄。內容是一般性建議，未針對版本驗證。",
+  "Mage": {"name_zh": "法師", "playstyles": [
+    {"id": "burst", "name_zh": "法強爆發", "goal": "技能連發秒人", "augment_hints": ["法術強度", "技能急速", "魔法穿透"], "item_hints": ["法強裝", "魔穿裝", "技能急速鞋"]},
+    {"id": "spam", "name_zh": "技能轟炸", "goal": "冷卻短、一直放技能消耗", "augment_hints": ["技能急速／冷卻縮減", "法力回復", "技能充能"], "item_hints": ["技能急速", "法力與回藍"]}
+  ]},
+  "Marksman": {"name_zh": "射手", "playstyles": [
+    {"id": "dps", "name_zh": "持續輸出", "goal": "站後排普攻輸出", "augment_hints": ["攻擊速度", "暴擊", "攻擊特效"], "item_hints": ["攻速／暴擊裝", "吸血", "穿甲"]},
+    {"id": "onhit", "name_zh": "攻擊特效流", "goal": "每下普攻附帶額外傷害", "augment_hints": ["攻擊特效", "攻擊速度"], "item_hints": ["攻擊特效裝"]}
+  ]},
+  "Tank": {"name_zh": "坦克", "playstyles": [
+    {"id": "frontline", "name_zh": "前排肉盾", "goal": "吃傷害、控場", "augment_hints": ["生命值", "護甲／魔抗", "韌性／控制"], "item_hints": ["生命值裝", "雙抗裝"]},
+    {"id": "tank_damage", "name_zh": "肉坦輸出", "goal": "靠血量轉傷害", "augment_hints": ["依最大生命值造成傷害"], "item_hints": ["生命值轉傷害裝"]}
+  ]},
+  "Fighter": {"name_zh": "戰士", "playstyles": [
+    {"id": "bruiser", "name_zh": "近戰霸主", "goal": "又肉又痛，持續戰鬥", "augment_hints": ["吸血／生命偷取", "生命值", "攻擊力"], "item_hints": ["攻擊力＋生命值裝", "吸血"]},
+    {"id": "dive", "name_zh": "切入後排", "goal": "跳進後排秒人", "augment_hints": ["位移／加速", "穿甲"], "item_hints": ["穿甲裝", "破甲"]}
+  ]},
+  "Assassin": {"name_zh": "刺客", "playstyles": [
+    {"id": "one_shot", "name_zh": "秒殺後排", "goal": "一套技能帶走脆皮", "augment_hints": ["攻擊力／法強", "穿透", "技能急速"], "item_hints": ["穿透裝", "爆發裝"]}
+  ]},
+  "Support": {"name_zh": "輔助", "playstyles": [
+    {"id": "enchanter", "name_zh": "護盾治療", "goal": "強化隊友", "augment_hints": ["治療與護盾強度", "技能急速"], "item_hints": ["治療護盾裝", "技能急速"]},
+    {"id": "poke", "name_zh": "消耗型輔助", "goal": "法強消耗對手", "augment_hints": ["法術強度", "技能急速"], "item_hints": ["法強裝"]}
+  ]}
+}
