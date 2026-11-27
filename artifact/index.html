@@ -3,171 +3,268 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: one column. Step 1 picks the champion's class, step 2 lists playstyle cards with augment and item directions. */
+/* Layout: sticky-less single column. Config, then 4 round tabs, then option rows with live scores, then item plan. */
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --fg:#14202b; --muted:#5a6b7a; --line:#d5dde4;
   --accent:#0b7a75; --accent-ink:#ffffff; --gold:#8a6a1c; --gold-bg:#f6edd2;
-  --warn-bg:#fbe9d7; --warn-fg:#8a4a0f; --ok-bg:#d9f0e6; --ok-fg:#0d5a3c;
+  --good-bg:#d9f0e6; --good-fg:#0d5a3c; --warn-bg:#fbe9d7; --warn-fg:#8a4a0f; --bad-bg:#f8dcdc; --bad-fg:#8f2323;
   --font-display:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
   --font-body:"Inter","Noto Sans TC",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0c141c; --surface:#142130; --fg:#e6edf3; --muted:#93a4b4; --line:#27384a;
   --accent:#3fc1b8; --accent-ink:#06201e; --gold:#e3c06a; --gold-bg:#2d2610;
-  --warn-bg:#3a2713; --warn-fg:#f0b877; --ok-bg:#12382a; --ok-fg:#7fdcb2; color-scheme:dark}}
+  --good-bg:#12382a; --good-fg:#7fdcb2; --warn-bg:#3a2713; --warn-fg:#f0b877; --bad-bg:#3d1a1a; --bad-fg:#f2a0a0; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c141c; --surface:#142130; --fg:#e6edf3; --muted:#93a4b4; --line:#27384a;
   --accent:#3fc1b8; --accent-ink:#06201e; --gold:#e3c06a; --gold-bg:#2d2610;
-  --warn-bg:#3a2713; --warn-fg:#f0b877; --ok-bg:#12382a; --ok-fg:#7fdcb2; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font-body);
-  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.25}
-h1{font-size:clamp(1.7rem,5vw,2.3rem);letter-spacing:-.01em}
-h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
-h3{font-size:1.15rem}
+  --good-bg:#12382a; --good-fg:#7fdcb2; --warn-bg:#3a2713; --warn-fg:#f0b877; --bad-bg:#3d1a1a; --bad-fg:#f2a0a0; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--font-body);
+  padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(1.6rem,5vw,2.1rem)}
+h2{font-size:1.1rem}
 p{margin:0}
-.lede{color:var(--muted);max-width:60ch;margin-top:8px}
-section{display:flex;flex-direction:column;gap:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-weight:500;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
-.chip:hover{border-color:var(--accent)}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.chip.special{border-style:dashed}
-.chip:focus-visible,.copy:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.hint{font-size:.85rem;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.src{font-size:.78rem;color:var(--muted)}
-.badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.badge.ok{background:var(--ok-bg);color:var(--ok-fg)}
-.badge.warn{background:var(--warn-bg);color:var(--warn-fg)}
-.goal{color:var(--muted)}
-.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:6px}
-ul.tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.tag{padding:4px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:.9rem}
-.tag.aug{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
-.tag small{opacity:.8}
-.copy{align-self:flex-start;font:inherit;font-size:.82rem;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-.copy:hover{border-color:var(--accent)}
-.note{border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:var(--muted);font-size:.88rem}
-.note a{color:var(--accent)}
-.empty{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.chip,.copy{transition:border-color .15s,background .15s}}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+label{font-size:.78rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+select,input[type=text],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+textarea{font-family:ui-monospace,monospace;font-size:.8rem;min-height:90px}
+button{font:inherit;cursor:pointer;color:var(--fg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 6px;text-align:left;min-width:0}
+.tab b{display:block;font-family:var(--font-display)}
+.tab span{display:block;font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tab.done{background:var(--good-bg)} .tab.done span{color:var(--good-fg)}
+.row{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.row.best{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:end}
+.check{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:.8rem}
+.tg[aria-pressed="true"]{background:var(--gold-bg);color:var(--gold);border-color:var(--gold)}
+.verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.score{font-family:var(--font-display);font-weight:700;font-size:1.2rem;min-width:3ch}
+.pill{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:6px}
+.pill.pick{background:var(--accent);color:var(--accent-ink)} .pill.keep{background:var(--good-bg);color:var(--good-fg)}
+.pill.reroll{background:var(--warn-bg);color:var(--warn-fg)} .pill.na{background:var(--bad-bg);color:var(--bad-fg)}
+.why{font-size:.82rem;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;font-size:.88rem}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.items{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.items li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.items b{font-family:var(--font-display)}
+.alert{border-left:3px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted);font-size:.85rem}
+details summary{cursor:pointer;font-weight:600}
+@media (max-width:560px){.fields{grid-template-columns:1fr 1fr}.fields .check{grid-column:1/-1;padding-bottom:0}.tab span{display:none}}
 </style>
 
 <main>
   <header>
     <h1>海克斯選擇助手</h1>
-    <p class="lede">大亂鬥的英雄是隨機的，所以先選你抽到的英雄職業，再看想玩的玩法該拿哪類海克斯、怎麼出裝。</p>
+    <p class="muted">每輪輸入你看到的選項，它告訴你選哪個、哪些該刷新。第 2 輪選完就會列出要先買的裝備。</p>
   </header>
 
-  <section aria-labelledby="s1">
-    <h2 id="s1">1. 你抽到的英雄</h2>
-    <div class="chips" id="classes" role="group" aria-label="英雄職業，可複選"></div>
-    <div class="chips" id="champs" role="group" aria-label="有專屬資料的英雄"></div>
-    <p class="hint">官方標籤常有雙職業（例如阿璃是法師＋刺客），可以一起選。「專屬資料」的英雄會顯示具體海克斯名稱。</p>
+  <section class="panel" aria-label="設定">
+    <label for="style">英雄與想玩的效果
+      <select id="style"></select>
+    </label>
+    <p class="small muted" id="goal"></p>
   </section>
 
-  <section aria-labelledby="s2" aria-live="polite">
-    <h2 id="s2">2. 玩法與推薦</h2>
-    <div class="grid" id="results"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="四輪海克斯"></nav>
+
+  <section class="panel" id="round" aria-live="polite"></section>
+
+  <section class="panel" id="plan"></section>
+
+  <section class="panel">
+    <details>
+      <summary>海克斯資料庫（匯入／匯出）</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <p class="small muted">你勾過標籤的海克斯會自動存在這個瀏覽器裡，之後再遇到同名就直接套用。也可以貼 JSON 批次匯入：<code>[{"name":"名稱","tier":"gold","desc":"效果文字"}]</code>，有 desc 的會依關鍵字自動標記，標籤仍可手動修正。</p>
+        <textarea id="dbtext" aria-label="資料庫 JSON"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="imp" type="button">匯入</button>
+          <button class="btn" id="exp" type="button">顯示目前資料</button>
+          <button class="btn" id="reset" type="button">重設本輪（清除已選）</button>
+        </div>
+        <p class="small" id="dbmsg" aria-live="polite"></p>
+      </div>
+    </details>
   </section>
 
-  <p class="note">
-    專屬資料來自統計網站（
-    <a href="https://u.gg/lol/champions/aram-mayhem/teemo-aram-mayhem" target="_blank" rel="noopener">U.GG</a>、
-    <a href="https://www.metasrc.com/lol/mayhem/champions/teemo/build" target="_blank" rel="noopener">MetaSrc</a>、
-    <a href="https://blitz.gg/lol/champions/Teemo/aram-mayhem" target="_blank" rel="noopener">Blitz</a>），
-    各站版本與評級不一致，請對照當前版本。標示「未驗證」的內容是玩法推測與一般建議，沒有在遊戲內確認過，也沒有查證過蘑菇類海克斯的實際名稱。
-  </p>
+  <p class="alert">分數是我設的簡化模型：卡片稜彩度＋與你想玩效果相符的標籤＋與前幾輪已選的重疊加成，不是勝率。假設「刷新」會把該張卡換掉、舊卡拿不回來；如果實際可以保留舊卡，請告訴我。裝備名稱未對照當前版本。</p>
 </main>
 
 <script>
-const CLASSES = {
-  Mage:{zh:"法師",styles:[
-    {name:"法強爆發",goal:"技能連發秒人",aug:["法術強度","技能急速","魔法穿透"],item:["法強裝","魔穿裝","技能急速鞋"]},
-    {name:"技能轟炸",goal:"冷卻短，一直放技能消耗",aug:["技能急速／冷卻縮減","法力回復","技能充能"],item:["技能急速","法力與回藍"]}]},
-  Marksman:{zh:"射手",styles:[
-    {name:"持續輸出",goal:"站後排普攻輸出",aug:["攻擊速度","暴擊","攻擊特效"],item:["攻速／暴擊裝","吸血","穿甲"]},
-    {name:"攻擊特效流",goal:"每下普攻附帶額外傷害",aug:["攻擊特效","攻擊速度"],item:["攻擊特效裝"]}]},
-  Tank:{zh:"坦克",styles:[
-    {name:"前排肉盾",goal:"吃傷害、控場",aug:["生命值","護甲／魔抗","韌性／控制"],item:["生命值裝","雙抗裝"]},
-    {name:"肉坦輸出",goal:"靠血量轉傷害",aug:["依最大生命值造成傷害"],item:["生命值轉傷害裝"]}]},
-  Fighter:{zh:"戰士",styles:[
-    {name:"近戰霸主",goal:"又肉又痛，持續戰鬥",aug:["吸血／生命偷取","生命值","攻擊力"],item:["攻擊力＋生命值裝","吸血"]},
-    {name:"切入後排",goal:"跳進後排秒人",aug:["位移／加速","穿甲"],item:["穿甲裝","破甲"]}]},
-  Assassin:{zh:"刺客",styles:[
-    {name:"秒殺後排",goal:"一套技能帶走脆皮",aug:["攻擊力／法強","穿透","技能急速"],item:["穿透裝","爆發裝"]}]},
-  Support:{zh:"輔助",styles:[
-    {name:"護盾治療",goal:"強化隊友",aug:["治療與護盾強度","技能急速"],item:["治療護盾裝","技能急速"]},
-    {name:"消耗型輔助",goal:"法強消耗對手",aug:["法術強度","技能急速"],item:["法強裝"]}]}
-};
-const CHAMPS = {
-  Teemo:{zh:"提摩",styles:[
-    {name:"蘑菇陣（到處種蘑菇）",goal:"用大量蘑菇封鎖地圖、持續毒傷",verified:false,
-     aug:[{n:"Eureka／靈光一閃",s:1},{n:"Infernal Conduit",s:1},{n:"名稱或說明含 蘑菇／陷阱／額外充能 的強化",s:0},{n:"技能急速／冷卻縮減類",s:0}],
-     item:[{n:"Malignance",s:1},{n:"Nashor's Tooth",s:1},{n:"Riftmaker",s:1},{n:"Sorcerer's Shoes",s:1},{n:"優先技能急速與法強",s:0}]},
-    {name:"統計高勝率（不論玩法）",goal:"照勝率榜選",verified:true,
-     aug:[{n:"Twin Fire／雙響炮",s:1},{n:"Hand of Baron",s:1},{n:"Infinite Recursion",s:1},{n:"Eureka／靈光一閃",s:1}],
-     item:[{n:"Nashor's Tooth",s:1},{n:"Blade of the Ruined King",s:1},{n:"Statikk Shiv",s:1},{n:"Malignance",s:1}]}]}
-};
-const sel={classes:new Set(),champ:null};
+const TAGS={ap:"法術強度",ad:"攻擊力",as:"攻擊速度",crit:"暴擊",onhit:"攻擊特效",cdr:"技能急速",hp:"生命值",resist:"護甲／魔抗",
+  heal:"治療／護盾",trap:"陷阱／蘑菇／召喚物",dot:"持續傷害",pen:"穿透",mobi:"位移／加速",life:"吸血",ult:"大招相關",mana:"法力",ctrl:"控場"};
+const TIER={silver:{zh:"銀",base:2},gold:{zh:"金",base:4},prism:{zh:"稜彩",base:6}};
+const STYLES=[
+ {id:"teemo_shroom",group:"提摩",label:"提摩・蘑菇陣（到處種蘑菇）",goal:"蘑菇數量與充能最重要，其次是技能急速和法強。",
+  w:{trap:3,cdr:2.2,ap:2,dot:1.5,pen:1,mana:.5},items:["Malignance","Nashor's Tooth","Riftmaker","Sorcerer's Shoes"]},
+ {id:"teemo_stats",group:"提摩",label:"提摩・照統計高勝率",goal:"用統計網站推薦的泛用方向。",
+  w:{ap:2,onhit:1.5,as:1.5,cdr:1,dot:1},items:["Nashor's Tooth","Blade of the Ruined King","Statikk Shiv","Malignance"]},
+ {id:"mage_burst",group:"法師",label:"法師・法強爆發",goal:"技能連發秒人。",w:{ap:3,cdr:2,pen:2,mana:1},items:["Rabadon's Deathcap","Void Staff","Shadowflame"]},
+ {id:"mage_spam",group:"法師",label:"法師・技能轟炸",goal:"冷卻短，一直放技能。",w:{cdr:3,ap:2,mana:2,dot:1},items:["Malignance","Rabadon's Deathcap"]},
+ {id:"mm_dps",group:"射手",label:"射手・持續輸出",goal:"站後排普攻輸出。",w:{as:3,crit:2.5,ad:2,life:1.5,pen:1.5},items:["Infinity Edge","Bloodthirster"]},
+ {id:"mm_onhit",group:"射手",label:"射手・攻擊特效流",goal:"每下普攻附帶傷害。",w:{onhit:3,as:3,ad:1},items:["Blade of the Ruined King","Nashor's Tooth"]},
+ {id:"tank_front",group:"坦克",label:"坦克・前排肉盾",goal:"吃傷害、控場。",w:{hp:3,resist:3,ctrl:2,heal:1},items:["Zhonya's Hourglass","Riftmaker"]},
+ {id:"fighter_bruiser",group:"戰士",label:"戰士・近戰霸主",goal:"又肉又痛。",w:{life:2.5,hp:2,ad:2,pen:1.5,mobi:1},items:["Blade of the Ruined King","Riftmaker"]},
+ {id:"assassin_burst",group:"刺客",label:"刺客・秒殺後排",goal:"一套技能帶走脆皮。",w:{ad:2.5,ap:2.5,pen:3,cdr:2,mobi:2},items:["Void Staff","Infinity Edge"]},
+ {id:"support_enchant",group:"輔助",label:"輔助・護盾治療",goal:"強化隊友。",w:{heal:3,cdr:2.5,hp:1,mana:1.5},items:["Malignance","Zhonya's Hourglass"]}
+];
+const ITEM_BY_TAG={ap:"Rabadon's Deathcap",cdr:"Malignance",onhit:"Nashor's Tooth",as:"Nashor's Tooth",hp:"Riftmaker",pen:"Void Staff",resist:"Zhonya's Hourglass",crit:"Infinity Edge",life:"Bloodthirster",dot:"Liandry's Torment"};
+const KW=[["ap",/法術強度|ability power|\bAP\b/i],["ad",/攻擊力|attack damage|\bAD\b/i],["as",/攻擊速度|attack speed/i],["crit",/暴擊|crit/i],
+ ["onhit",/攻擊特效|on-?hit/i],["cdr",/技能急速|冷卻|ability haste|cooldown/i],["hp",/生命值|health/i],["resist",/護甲|魔抗|armor|magic resist/i],
+ ["heal",/治療|護盾|heal|shield/i],["trap",/陷阱|蘑菇|召喚|trap|mushroom|minion|summon/i],["dot",/持續傷害|灼燒|燃燒|中毒|burn|poison|damage over time/i],
+ ["pen",/穿透|penetration/i],["mobi",/移動速度|位移|move(ment)? speed|dash/i],["life",/吸血|life ?steal|omnivamp/i],["ult",/終極|大招|ultimate/i],
+ ["mana",/法力|mana/i],["ctrl",/暈|緩速|控制|stun|slow|crowd control/i]];
+
+let DB={}, S={style:"teemo_shroom",round:0,picks:[null,null,null,null],rows:[[],[],[],[]]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(){try{const d=localStorage.getItem("mh_db");if(d)DB=JSON.parse(d);const s=localStorage.getItem("mh_state");if(s)S=Object.assign(S,JSON.parse(s));}catch(_){}}
+function save(){try{localStorage.setItem("mh_db",JSON.stringify(DB));localStorage.setItem("mh_state",JSON.stringify(S));}catch(_){}}
+const style=()=>STYLES.find(s=>s.id===S.style)||STYLES[0];
+const newRow=()=>({name:"",tier:"gold",tags:[],rerolled:false});
+function ensureRows(r){while(S.rows[r].length<3)S.rows[r].push(newRow());}
 
-function chips(el,obj,kind){
-  el.innerHTML=Object.entries(obj).map(([k,v])=>
-    `<button type="button" class="chip${kind==="champ"?" special":""}" data-k="${k}" aria-pressed="false">${v.zh}${kind==="champ"?"（專屬資料）":""}</button>`).join("");
-  el.onclick=e=>{
-    const b=e.target.closest(".chip"); if(!b) return;
-    const k=b.dataset.k;
-    if(kind==="class"){ sel.classes.has(k)?sel.classes.delete(k):sel.classes.add(k); }
-    else { sel.champ=sel.champ===k?null:k; }
-    sync();
-  };
-}
-function card(title,goal,verified,src,aug,item){
-  const t=(x,cls)=>`<li class="tag ${cls}">${esc(x.n)}${x.s===0?" <small>（推測）</small>":""}</li>`;
-  const copyText=`${title}｜海克斯：${aug.map(a=>a.n).join("、")}｜出裝：${item.map(i=>i.n).join("、")}`;
-  return `<article class="card">
-    <div class="card-head"><div><h3>${esc(title)}</h3><div class="src">${esc(src)}</div></div>
-    <span class="badge ${verified?"ok":"warn"}">${verified?"有來源":"未驗證"}</span></div>
-    <p class="goal">${esc(goal)}</p>
-    <div><div class="label">海克斯</div><ul class="tags">${aug.map(a=>t(a,"aug")).join("")}</ul></div>
-    <div><div class="label">出裝</div><ul class="tags">${item.map(i=>t(i,"")).join("")}</ul></div>
-    <button type="button" class="copy" data-copy="${esc(copyText)}">複製這組建議</button>
-  </article>`;
-}
-function render(){
-  const out=[];
-  if(sel.champ){
-    const c=CHAMPS[sel.champ];
-    c.styles.forEach(s=>out.push(card(`${c.zh}・${s.name}`,s.goal,s.verified,"專屬資料",s.aug,s.item)));
+/* scoring: tier + style-weighted tags + (rounds 2-4) overlap with earlier picks */
+function scoreOf(aug,r){
+  const w=style().w, tags=aug.tags||[];
+  const base=TIER[aug.tier].base;
+  let fit=0;tags.forEach(t=>{fit+=(w[t]||0)*1.5;});
+  let syn=0,parts=[];
+  if(r>0){
+    const prior=S.picks.slice(0,r).filter(Boolean);
+    let counted=0;
+    prior.forEach(p=>{
+      const shared=(p.tags||[]).filter(t=>tags.includes(t)&&(w[t]||0)>0);
+      if(shared.length&&counted<2){syn+=1.5;counted++;parts.push(`與「${p.name}」同方向(${shared.map(t=>TAGS[t]).join("、")})`);}
+    });
   }
-  sel.classes.forEach(k=>{
-    const c=CLASSES[k];
-    c.styles.forEach(s=>out.push(card(`${c.zh}・${s.name}`,s.goal,false,"職業通用建議",
-      s.aug.map(n=>({n,s:1})),s.item.map(n=>({n,s:1})))));
+  return {total:base+fit+syn,base,fit,syn,parts};
+}
+function baseline(tier,r){
+  const vals=Object.entries(DB).filter(([,v])=>v.tags&&v.tags.length).map(([n,v])=>scoreOf({tier,tags:v.tags},r).total);
+  if(vals.length<5)return TIER[tier].base+2;
+  return vals.reduce((a,b)=>a+b,0)/vals.length;
+}
+
+/* ---------- rendering ---------- */
+function renderStyleSelect(){
+  const groups={};STYLES.forEach(s=>(groups[s.group]=groups[s.group]||[]).push(s));
+  $("style").innerHTML=Object.entries(groups).map(([g,a])=>`<optgroup label="${g}">${a.map(s=>`<option value="${s.id}">${s.label}</option>`).join("")}</optgroup>`).join("");
+  $("style").value=S.style;$("goal").textContent=style().goal;
+}
+function renderTabs(){
+  $("tabs").innerHTML=S.picks.map((p,i)=>`<button type="button" role="tab" class="tab${p?" done":""}" aria-selected="${i===S.round}" data-r="${i}"><b>第 ${i+1} 輪</b><span>${p?esc(p.name):"未選"}</span></button>`).join("");
+}
+function renderRound(){
+  const r=S.round;ensureRows(r);
+  const p=S.picks[r];
+  $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"（不考慮前面海克斯）":"（已計入前 "+r+" 輪的選擇）"}</h2>
+  ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
+  <datalist id="names">${Object.keys(DB).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+  <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div><button class="btn" type="button" id="addrow">＋ 新增選項（刷新後的新卡、或第 7、8 個選項）</button></div>`;
+  const box=$("rows");
+  S.rows[r].forEach((row,i)=>{
+    const el=document.createElement("div");el.className="row";el.dataset.i=i;
+    el.innerHTML=`<div class="fields">
+      <label>海克斯名稱<input type="text" list="names" data-f="name" value="${esc(row.name)}" autocomplete="off" placeholder="輸入或選擇"></label>
+      <label>顏色<select data-f="tier">${Object.entries(TIER).map(([k,v])=>`<option value="${k}"${row.tier===k?" selected":""}>${v.zh}</option>`).join("")}</select></label>
+      <label class="check"><input type="checkbox" data-f="rerolled"${row.rerolled?" checked":""}>這張已刷新過</label></div>
+      <div class="tags" role="group" aria-label="效果標籤">${Object.entries(TAGS).map(([k,v])=>`<button type="button" class="tg" data-t="${k}" aria-pressed="${row.tags.includes(k)}">${v}</button>`).join("")}</div>
+      <div class="verdict"><span class="score"></span><span class="pill"></span><span class="why"></span><button class="btn primary" type="button" data-pick style="margin-left:auto">選這個</button></div>`;
+    box.appendChild(el);
   });
-  $("results").innerHTML=out.length?out.join(""):
-    `<div class="empty">先在上面選一個職業，或選有專屬資料的英雄。</div>`;
+  updateScores();
 }
-function sync(){
-  document.querySelectorAll("#classes .chip").forEach(b=>b.setAttribute("aria-pressed",sel.classes.has(b.dataset.k)));
-  document.querySelectorAll("#champs .chip").forEach(b=>b.setAttribute("aria-pressed",sel.champ===b.dataset.k));
-  render();
+function updateScores(){
+  const r=S.round,rows=[...document.querySelectorAll("#rows .row")];
+  const res=rows.map((el,i)=>{const row=S.rows[r][i];
+    if(!row.name.trim())return null;
+    return {i,row,sc:scoreOf(row,r)};});
+  const valid=res.filter(Boolean);
+  const best=valid.length?valid.reduce((a,b)=>b.sc.total>a.sc.total?b:a):null;
+  rows.forEach((el,i)=>{
+    const o=res[i],score=el.querySelector(".score"),pill=el.querySelector(".pill"),why=el.querySelector(".why"),pick=el.querySelector("[data-pick]");
+    el.classList.toggle("best",!!o&&o===best&&valid.length>1);
+    pick.hidden=!o;
+    if(!o){score.textContent="";pill.className="pill";pill.textContent="";why.textContent="輸入名稱後顯示分數";return;}
+    score.textContent=o.sc.total.toFixed(1);
+    const bl=baseline(o.row.tier,r);
+    let cls,txt;
+    if(o===best&&valid.length>1){cls="pick";txt="目前最優";}
+    else if(!o.row.rerolled&&o.sc.total<bl){cls="reroll";txt="建議刷新";}
+    else if(o.row.rerolled&&o.sc.total<bl){cls="na";txt="偏弱（已不能再刷）";}
+    else{cls="keep";txt="可留";}
+    if(valid.length===1&&!o.row.rerolled&&o.sc.total>=bl){cls="keep";txt="高於平均，可留";}
+    pill.className="pill "+cls;pill.textContent=txt;
+    const bits=[`${TIER[o.row.tier].zh}色底分 ${o.sc.base}`];
+    if(o.row.tags.length)bits.push(`玩法相符 +${o.sc.fit.toFixed(1)}`);else bits.push("未勾標籤，只算底分");
+    if(o.sc.syn)bits.push(`連動 +${o.sc.syn.toFixed(1)}：${o.sc.parts.join("；")}`);
+    bits.push(`刷新門檻 ${bl.toFixed(1)}`);
+    why.textContent=bits.join("｜");
+  });
 }
-$("results").addEventListener("click",async e=>{
-  const b=e.target.closest(".copy"); if(!b) return;
-  const text=b.dataset.copy;
-  try{ await navigator.clipboard.writeText(text); b.textContent="已複製"; }
-  catch(_){ b.textContent="請手動選取文字複製"; }
-  setTimeout(()=>b.textContent="複製這組建議",1500);
+function renderPlan(){
+  const p=S.picks.filter(Boolean),st=style();
+  if(p.length<2){$("plan").innerHTML=`<h2>出裝規劃</h2><p class="muted">第 2 輪選完後，這裡會列出你現在就該開始買的裝備。目前先參考玩法預設：${st.items.map(esc).join("、")}。</p>`;return;}
+  const tagCount={};p.forEach(x=>(x.tags||[]).forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
+  const list=[];
+  st.items.forEach((n,i)=>list.push({n,why:i===0?"玩法核心，先做":"玩法預設"}));
+  Object.entries(tagCount).sort((a,b)=>(b[1]*(st.w[b[0]]||.5))-(a[1]*(st.w[a[0]]||.5))).forEach(([t,c])=>{
+    const it=ITEM_BY_TAG[t];if(!it)return;
+    const ex=list.find(x=>x.n===it);const why=`你選的海克斯有「${TAGS[t]}」${c>1?"×"+c:""}`;
+    if(ex)ex.why+="；"+why;else if(st.w[t])list.push({n:it,why});
+  });
+  $("plan").innerHTML=`<h2>出裝規劃（第 3 輪前請先備好）</h2>
+  <p class="small muted">依你已選：${p.map(x=>esc(x.name)).join("、")}</p>
+  <ul class="items">${list.map((x,i)=>`<li><b>${i+1}. ${esc(x.n)}</b><span class="muted small">${esc(x.why)}</span></li>`).join("")}</ul>`;
+}
+function renderAll(){renderStyleSelect();renderTabs();renderRound();renderPlan();}
+
+/* ---------- events ---------- */
+$("style").onchange=e=>{S.style=e.target.value;$("goal").textContent=style().goal;save();renderRound();renderPlan();};
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.dataset.r;save();renderTabs();renderRound();};
+$("round").addEventListener("input",e=>{
+  const el=e.target.closest(".row");if(!el&&!e.target.matches("[data-f]"))return;
+  const row=S.rows[S.round][+el.dataset.i],f=e.target.dataset.f;if(!f)return;
+  row[f]=f==="rerolled"?e.target.checked:e.target.value;
+  if(f==="name"){const hit=DB[row.name.trim()];if(hit){row.tags=[...(hit.tags||[])];if(hit.tier)row.tier=hit.tier;
+    el.querySelectorAll(".tg").forEach(b=>b.setAttribute("aria-pressed",row.tags.includes(b.dataset.t)));el.querySelector("[data-f=tier]").value=row.tier;}}
+  save();updateScores();
 });
-chips($("classes"),CLASSES,"class");
-chips($("champs"),CHAMPS,"champ");
-sel.champ="Teemo"; sel.classes.add("Marksman"); // 開啟時顯示範例
-sync();
+$("round").addEventListener("click",e=>{
+  const t=e.target.closest(".tg"),el=e.target.closest(".row");
+  if(t&&el){const row=S.rows[S.round][+el.dataset.i],k=t.dataset.t,on=row.tags.includes(k);
+    row.tags=on?row.tags.filter(x=>x!==k):[...row.tags,k];t.setAttribute("aria-pressed",!on);
+    if(row.name.trim()){DB[row.name.trim()]={tier:row.tier,tags:[...row.tags],desc:(DB[row.name.trim()]||{}).desc||""};}
+    save();updateScores();return;}
+  if(e.target.closest("[data-pick]")&&el){const row=S.rows[S.round][+el.dataset.i];
+    if(row.name.trim())DB[row.name.trim()]={tier:row.tier,tags:[...row.tags],desc:(DB[row.name.trim()]||{}).desc||""};
+    S.picks[S.round]={name:row.name.trim(),tier:row.tier,tags:[...row.tags]};
+    if(S.round<3)S.round++;save();renderAll();return;}
+  if(e.target.id==="addrow"){S.rows[S.round].push(newRow());save();renderRound();return;}
+  if(e.target.id==="unlock"){S.picks[S.round]=null;for(let k=S.round+1;k<4;k++)S.picks[k]=null;save();renderAll();}
+});
+$("imp").onclick=()=>{
+  try{const arr=JSON.parse($("dbtext").value);let n=0;
+    arr.forEach(a=>{if(!a.name)return;const tags=a.tags||KW.filter(([,re])=>re.test(a.desc||"")).map(([k])=>k);
+      DB[a.name]={tier:TIER[a.tier]?a.tier:"gold",tags,desc:a.desc||""};n++;});
+    save();$("dbmsg").textContent=`已匯入 ${n} 筆。`;renderRound();
+  }catch(err){$("dbmsg").textContent="JSON 格式錯誤："+err.message;}
+};
+$("exp").onclick=()=>{$("dbtext").value=JSON.stringify(Object.entries(DB).map(([name,v])=>({name,...v})),null,1);$("dbmsg").textContent=`目前資料庫有 ${Object.keys(DB).length} 筆。`;};
+$("reset").onclick=()=>{S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;save();renderAll();$("dbmsg").textContent="已重設，資料庫保留。";};
+
+load();ensureRows(S.round);renderAll();
 </script>
