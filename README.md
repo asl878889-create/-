@@ -13,3 +13,8 @@ python3 src/advisor.py --champion Teemo --style shroom_field
 - 任何英雄都能用：有 `data/<英雄>.json` 就用專屬資料，否則依 Data Dragon 職業標籤套用 `data/archetypes.json` 通用模板。
 - 英雄清單／職業從 Riot Data Dragon 取得並快取 7 天。
 - 通用模板與標示「未驗證」的內容尚未在遊戲內驗證，歡迎自行修正。
+
+## 海克斯資料
+- `python3 src/fetch_augments.py`：從 CommunityDragon 重新抓大亂鬥（KIWI）海克斯的繁中名稱、顏色、效果文字，輸出 `data/mayhem_augments.json`。改版後執行一次即可。
+- `src/tag_augments.py`：依效果文字關鍵字自動標籤（大絕加速、技能加速、魔攻⋯⋯），規則可自行調整。
+- `artifact/index.html`：逐輪選擇工具頁面，讀取同目錄的 `augments.json`。
