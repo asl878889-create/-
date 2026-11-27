@@ -57,6 +57,27 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .arrow{color:var(--muted)}
 .recap{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .recap li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rtop h2{margin-right:4px}
+.rtop input{flex:1;min-width:140px;width:auto}
+.picked{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bands{display:flex;flex-direction:column;gap:14px}
+.band h3{font-family:var(--font-display);font-size:.95rem;margin:0 0 8px}
+details.band summary{cursor:pointer;list-style:none}
+details.band summary::-webkit-details-marker{display:none}
+details.band summary h3{display:inline}
+details.band[open] summary{margin-bottom:8px}
+.band.take h3{color:var(--good-fg)} .band.keep h3{color:var(--fg)} .band.skip h3{color:var(--warn-fg)}
+.bwrap{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px 4px 4px;font-size:.84rem;max-width:100%}
+.bchip img{width:30px;height:30px;border-radius:6px;background:#141c28;padding:2px;flex:none}
+.bchip .bn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bchip .bs{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.76rem}
+.bchip .ba{font-size:.7rem;color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.bchip .bsyn{font-size:.7rem;color:var(--good-fg);background:var(--good-bg);border-radius:4px;padding:0 4px}
+.band.take .bchip{border-color:var(--good-fg);background:var(--good-bg)}
+.band.skip .bchip{opacity:.75}
+.bchip:hover{border-color:var(--accent)}
 .archbox:empty{display:none}
 .rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rname{font-family:var(--font-display);font-size:1rem;flex:1;min-width:0}
@@ -123,7 +144,6 @@ h3.sub{font-family:var(--font-display);font-size:.95rem;margin:0}
   <nav class="tabs" id="tabs" role="tablist" aria-label="四輪海克斯"></nav>
   <section class="panel" id="round" aria-live="polite"></section>
   <section class="panel" id="recap" hidden></section>
-  <section class="panel" id="wish"></section>
   <section class="panel" id="plan"></section>
 
   <p class="alert">海克斯表現分數、熱門度與出裝來自 <a href="https://op.gg/lol/modes/aram" target="_blank" rel="noopener">OP.GG</a> 官方資料介面，抓取日期見下方。表現分數是 OP.GG 的綜合指標，不是勝率。熱門度很低的海克斯樣本少，已往英雄平均值修正，避免冷門海克斯分數虛高。出裝來自一般 ARAM 統計，因為 OP.GG 沒有提供大亂鬥專屬出裝。第 4～6 件會依你選的海克斯重排：每對上一個海克斯標籤加 2 個百分點勝率，核心三件維持統計。海克斯顏色與效果文字來自 <a href="https://raw.communitydragon.org/latest/" target="_blank" rel="noopener">CommunityDragon</a>。我假設刷新後舊卡拿不回來。</p>
@@ -237,41 +257,40 @@ function rowInfo(row){
   return`<p class="desc"><span class="tier ${a.tier}">${TIERZH[a.tier]}</span>${esc(a.desc||"（找不到這個海克斯的說明）")}${a.desc&&!a.exact?' <span class="muted small">（數值以遊戲內為準）</span>':""}</p>
    <p class="small muted">${m?`OP.GG：表現 ${m.perf.toFixed(1)}，熱門度 ${pct(m.pop)}${m.pop<.03?"（樣本少）":""}`:"OP.GG 沒有收錄這個海克斯在此英雄的數據，代表評級偏低"}</p>`;
 }
-let QUERY="";
-function renderRows(){
-  const r=S.round,box=$("rows");box.innerHTML="";
-  if(!S.rows[r].length){box.innerHTML=`<p class="small muted">從下面點你畫面上看到的海克斯（最多 8 個，刷新後的新卡也點進來）。</p>`;}
-  S.rows[r].forEach((row,i)=>{
-    const el=document.createElement("div");el.className="row";el.dataset.i=i;const ic=AICON[row.name];
-    el.innerHTML=`<div class="rhead">${ic?`<img class="aicon" src="${ic}" alt="">`:""}<b class="rname">${esc(row.name)}</b>
-      <label class="check"><input type="checkbox" data-f="rerolled"${row.rerolled?" checked":""}>已刷新過</label>
-      <button class="x" type="button" data-del aria-label="移除">×</button></div>
-      <div class="info">${rowInfo(row)}</div>
-      <div class="verdict"><span class="score"></span><span class="pill"></span><button class="btn primary" type="button" data-pick style="margin-left:auto">選這個</button><span class="why"></span></div>`;
-    box.appendChild(el);
-  });
-  updateScores();
+let QUERY="",COMPOSING=false;
+/* 判斷表：這隻英雄、這個顏色的所有海克斯，依分數分成 看到就拿／可以留／刷新 */
+function bandsHTML(){
+  const r=S.round,col=S.colors[r]||"gold",q=QUERY.trim();
+  const taken=new Set(S.picks.filter(Boolean).map(p=>p.name));
+  const pool=Object.keys(AUG).filter(n=>!taken.has(n)&&(q?n.includes(q):AUG[n].tier===col));
+  const bl=baseline(col);
+  const items=pool.map(n=>({n,sc:scoreOf(n,r)})).sort((a,b)=>b.sc.total-a.sc.total);
+  const take=items.filter(x=>x.sc.listed&&x.sc.total>=bl+3);
+  const keep=items.filter(x=>x.sc.listed&&x.sc.total<bl+3&&x.sc.total>=bl);
+  const skip=items.filter(x=>!x.sc.listed||x.sc.total<bl);
+  const chip=x=>{const ar=r===0?archOf(x.n):[];
+    return`<button type="button" class="bchip" data-aug="${esc(x.n)}" title="${esc((AUG[x.n]||{}).desc||"")}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:""}<span class="bn">${esc(x.n)}</span><span class="bs">${x.sc.listed?rel(x.sc.total):"未收錄"}</span>${ar.length?`<span class="ba">${ar.map(a=>a.n.replace("流","")).join("/")}</span>`:""}${x.sc.syn?'<span class="bsyn">連動</span>':""}</button>`;};
+  const band=(cls,title,hint,list)=>list.length?`<section class="band ${cls}"><h3>${title} <span class="muted small">${hint}</span></h3><div class="bwrap">${list.map(chip).join("")}</div></section>`:"";
+  return band("take","看到就拿",`比此英雄${q?"":TIERZH[col]+"色"}平均高 3 分以上`,take)
+    +band("keep","可以留","高於平均，沒有更好的就拿",keep)
+    +(skip.length?`<details class="band skip"${q?" open":""}><summary><h3>刷新：其他 ${skip.length} 個 <span class="muted small">低於平均或 OP.GG 沒收錄，畫面上只有這些就刷掉（點開看全部）</span></h3></summary><div class="bwrap">${skip.map(chip).join("")}</div></details>`:"")
+    ||'<p class="small muted">找不到符合的海克斯。</p>';
 }
-function renderPicker(){
-  const r=S.round,box=$("picker");if(!box)return;
-  const col=S.colors[r]||"gold",chosen=new Set(S.rows[r].map(x=>x.name));
-  const q=QUERY.trim();
-  const list=Object.keys(AUG).filter(n=>(q?n.includes(q):(AUG[n].tier===col||AUG[n].tier==="unknown"&&col==="gold")))
-    .map(n=>({n,s:model.adj[n]?model.adj[n].adj:model.floor})).sort((a,b)=>b.s-a.s);
-  box.innerHTML=`<div class="ptools"><div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${!q&&col===t}">${TIERZH[t]}</button>`).join("")}</div>
-    <input type="text" id="aq" placeholder="或打幾個字搜尋" value="${esc(QUERY)}" autocomplete="off"></div>
-    <div class="grid">${list.map(x=>`<button type="button" class="tile${chosen.has(x.n)?" on":""}" data-aug="${esc(x.n)}" title="${esc(x.n)}">${AICON[x.n]?`<img src="${AICON[x.n]}" alt="">`:'<span class="noimg">?</span>'}<span>${esc(x.n)}</span></button>`).join("")||'<p class="small muted">找不到符合的海克斯。</p>'}</div>`;
-}
+function renderBands(){const b=$("bands");if(b)b.innerHTML=bandsHTML();}
+function renderRows(){}
+function renderPicker(){renderBands();}
 function renderRound(){
-  const r=S.round;S.rows[r]=S.rows[r].filter(x=>x.name&&x.name.trim());const p=S.picks[r];
+  const r=S.round,p=S.picks[r];
   if(!model){$("round").innerHTML=`<h2>第 ${r+1} 輪</h2><p class="muted">先在上面選英雄。</p>`;return;}
-  $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"":"（已計入前 "+r+" 輪）"}</h2>
-   ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
-   ${p?"":'<div id="picker" class="picker"></div>'}
-   <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
-   ${r===0?'<div id="arch" class="archbox"></div>':""}
+  const col=S.colors[r]||"gold";
+  $("round").innerHTML=`<div class="rtop"><h2>第 ${r+1} 輪</h2>
+     <div class="chips" role="group" aria-label="卡片顏色">${["silver","gold","prism"].map(t=>`<button type="button" class="chip tier-${t}" data-col="${t}" aria-pressed="${col===t}">${TIERZH[t]}</button>`).join("")}</div>
+     <input type="text" id="aq" placeholder="搜尋海克斯" value="${esc(QUERY)}" autocomplete="off"></div>
+   ${p?`<p class="picked">這輪選了 <b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選</button></p>`
+      :`<p class="small muted">看你畫面上的三張卡在下面哪一區：有「看到就拿」就拿；三張都在「刷新」就把它們刷掉。決定後點那個海克斯，會記錄並進到下一輪${r===0?"。旁邊的小字是它的流派":""}${r>0?"。標「連動」的和你前面選的同方向":""}。</p>`}
+   <div id="bands" class="bands"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="reset">這把重來</button></div>`;
-  renderRows();renderPicker();
+  renderBands();
 }
 function updateScores(){
   if(!model)return;const r=S.round,els=[...document.querySelectorAll("#rows .row")];
@@ -368,32 +387,26 @@ function renderRecap(){
    <p class="small muted">名次是這個海克斯在此英雄 OP.GG 收錄的 ${N} 個裡排第幾；分數同上，0 是普通。${picks.length===4?`這把平均 <b>${(avg>=0?"+":"")+avg.toFixed(1)}</b>，${avg>=2?"選得不錯":avg>=0?"中規中矩":"整體偏弱，下次多用刷新"}。`:""}</p>
    <ul class="recap">${lines}</ul>`;
 }
-function renderAll(){renderChamp();renderTabs();renderRound();renderRecap();renderWish();renderPlan();}
+function renderAll(){renderChamp();renderTabs();renderRound();renderRecap();renderPlan();}
 
 $("champ").addEventListener("input",e=>{
   const v=e.target.value.trim();const hit=Object.values(CH).find(c=>c.name===v||c.key.toLowerCase()===v.toLowerCase());
   const nk=hit?hit.key:v;if(nk===S.champ)return;
   S.champ=nk;S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;buildModel();save();renderAll();
 });
-$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.dataset.r;save();renderTabs();renderRound();renderWish();};
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.dataset.r;save();renderTabs();renderRound();};
+$("round").addEventListener("compositionstart",e=>{if(e.target.id==="aq")COMPOSING=true;});
+$("round").addEventListener("compositionend",e=>{if(e.target.id==="aq"){COMPOSING=false;QUERY=e.target.value;renderBands();}});
 $("round").addEventListener("input",e=>{
-  if(e.target.id==="aq"){QUERY=e.target.value;const pos=e.target.selectionStart;renderPicker();const q=$("aq");q.focus();q.setSelectionRange(pos,pos);return;}
-  const el=e.target.closest(".row"),f=e.target.dataset.f;if(!el||!f)return;
-  const row=S.rows[S.round][+el.dataset.i];
-  if(f==="rerolled")row.rerolled=e.target.checked;
-  save();updateScores();
+  if(e.target.id==="aq"&&!COMPOSING&&!e.isComposing){QUERY=e.target.value;renderBands();}
 });
 $("round").addEventListener("click",e=>{
-  const el=e.target.closest(".row");
-  const tile=e.target.closest(".tile");
-  if(tile){const n=tile.dataset.aug,rows=S.rows[S.round],i=rows.findIndex(x=>x.name===n);
-    if(i>=0)rows.splice(i,1);else if(rows.length<8)rows.push({name:n,rerolled:false});
-    tile.classList.toggle("on",i<0);save();renderRows();return;}
   const ch=e.target.closest("[data-col]");
-  if(ch){S.colors[S.round]=ch.dataset.col;QUERY="";save();renderPicker();return;}
-  if(e.target.closest("[data-del]")&&el){S.rows[S.round].splice(+el.dataset.i,1);save();renderRows();renderPicker();return;}
-  if(e.target.closest("[data-pick]")&&el){S.picks[S.round]={name:S.rows[S.round][+el.dataset.i].name.trim()};
-    if(S.round<3){S.round++;S.colors[S.round]=S.colors[S.round]||S.colors[S.round-1];}QUERY="";save();renderAll();return;}
+  if(ch){S.colors[S.round]=ch.dataset.col;QUERY="";const q=$("aq");if(q)q.value="";
+    document.querySelectorAll("#round [data-col]").forEach(b=>b.setAttribute("aria-pressed",b===ch));save();renderBands();return;}
+  const bc=e.target.closest(".bchip");
+  if(bc){S.picks[S.round]={name:bc.dataset.aug};
+    if(S.round<3){S.round++;S.colors[S.round]=S.colors[S.round]||S.colors[S.round-1];}QUERY="";save();renderAll();window.scrollTo({top:0,behavior:"smooth"});return;}
   if(e.target.id==="unlock"){for(let k=S.round;k<4;k++)S.picks[k]=null;save();renderAll();return;}
   if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;QUERY="";save();renderAll();}
 });
