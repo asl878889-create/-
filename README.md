@@ -18,3 +18,9 @@ python3 src/advisor.py --champion Teemo --style shroom_field
 - `python3 src/fetch_augments.py`：從 CommunityDragon 重新抓大亂鬥（KIWI）海克斯的繁中名稱、顏色、效果文字，輸出 `data/mayhem_augments.json`。改版後執行一次即可。
 - `src/tag_augments.py`：依效果文字關鍵字自動標籤（大絕加速、技能加速、魔攻⋯⋯），規則可自行調整。
 - `artifact/index.html`：逐輪選擇工具頁面，讀取同目錄的 `augments.json`。
+
+## OP.GG 數據（英雄專屬推薦）
+- `python3 src/fetch_opgg.py`：透過 OP.GG 官方 MCP 介面抓全部英雄的大亂鬥海克斯表現與 ARAM 出裝 → `data/opgg_champions.json`（約 3 分鐘）
+- `python3 src/check_opgg.py`：加上抓取日期並檢查海克斯名稱對應
+- `python3 src/fetch_item_icons.py`：從 Data Dragon 下載出裝用到的裝備圖示 → `data/item_icons.json`
+- `data/notes.json`：英雄特殊玩法備註（手動維護）

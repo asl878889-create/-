@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: single column. Config, 4 round tabs, option rows with live verdicts, wishlist, item plan. */
+/* Layout: single column. Champion picker, 4 round tabs, option rows with verdicts, wishlist, item build. */
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --fg:#14202b; --muted:#5a6b7a; --line:#d5dde4;
   --accent:#0b7a75; --accent-ink:#ffffff; --gold:#8a6a1c; --gold-bg:#f6edd2;
@@ -29,9 +29,13 @@ p{margin:0}
 .muted{color:var(--muted)} .small{font-size:.85rem}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 label{font-size:.78rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-select,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 button{font:inherit;cursor:pointer;color:var(--fg)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem}
+.stats b{font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.note{background:var(--gold-bg);color:var(--gold);border-radius:8px;padding:10px 12px;font-size:.88rem}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tab{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px;text-align:left;min-width:0}
 .tab b{display:block;font-family:var(--font-display)}
@@ -43,15 +47,12 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
 .check{flex-direction:row;align-items:center;gap:6px;height:40px;padding:0 4px;white-space:nowrap}
 .check input{margin:0;width:16px;height:16px}
-input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
-input[list]{padding-right:10px}
 .desc{font-size:.86rem}
 .tier{font-weight:700;font-size:.78rem;padding:1px 7px;border-radius:5px;border:1px solid currentColor;margin-right:6px}
-.tier.silver{color:var(--silver)} .tier.gold{color:var(--gold)} .tier.prism{color:var(--prism)}
-.tags{display:flex;flex-wrap:wrap;gap:5px}
-.tg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:.76rem}
-.tg[aria-pressed="true"]{background:var(--gold-bg);color:var(--gold);border-color:var(--gold)}
-details.edit summary{font-size:.78rem;color:var(--muted);cursor:pointer}
+.tier.silver{color:var(--silver)} .tier.gold{color:var(--gold)} .tier.prism{color:var(--prism)} .tier.unknown{color:var(--muted)}
+.it{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;white-space:nowrap}
+.it img{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
+.arrow{color:var(--muted);margin-right:10px}
 .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .score{font-family:var(--font-display);font-weight:700;font-size:1.2rem;min-width:3ch;font-variant-numeric:tabular-nums}
 .pill{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:6px}
@@ -61,11 +62,12 @@ details.edit summary{font-size:.78rem;color:var(--muted);cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;font-size:.88rem}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .btn:hover{border-color:var(--accent)}
-.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.list li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
-.list b{font-family:var(--font-display)}
-.wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.wish ol{margin:0;padding-left:1.2em;font-size:.88rem}
+.wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wish ol{margin:6px 0 0;padding-left:1.2em;font-size:.88rem}
+.wish li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.items{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;font-size:.9rem;align-items:baseline}
+.items .k{color:var(--muted);font-size:.8rem;font-weight:600}
+.items .wr{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;text-align:right}
 .alert{border-left:3px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted);font-size:.85rem}
 .alert a{color:var(--accent)}
 @media (max-width:560px){.wish{grid-template-columns:1fr}.tab span{display:none}}
@@ -74,12 +76,12 @@ details.edit summary{font-size:.78rem;color:var(--muted);cursor:pointer}
 <main>
   <header>
     <h1>海克斯選擇助手</h1>
-    <p class="muted">每輪輸入你看到的海克斯名稱，它會告訴你選哪個、哪張該刷新。第 2 輪選完會列出要先買的裝備。</p>
+    <p class="muted">選你這把的英雄，每輪輸入看到的海克斯。依 OP.GG 的英雄專屬數據告訴你選哪個、哪張該刷新，第 2 輪後給出裝。</p>
   </header>
 
-  <section class="panel" aria-label="設定">
-    <label for="style">英雄與想玩的效果<select id="style"></select></label>
-    <p class="small muted" id="goal"></p>
+  <section class="panel" aria-label="英雄">
+    <label for="champ">這把的英雄<input type="text" id="champ" list="champs" autocomplete="off" placeholder="輸入英雄名稱，例如：提摩"></label>
+    <div id="cinfo"></div>
   </section>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="四輪海克斯"></nav>
@@ -87,175 +89,172 @@ details.edit summary{font-size:.78rem;color:var(--muted);cursor:pointer}
   <section class="panel" id="wish"></section>
   <section class="panel" id="plan"></section>
 
-  <p class="alert" id="foot">海克斯名稱、顏色和效果文字來自 <a href="https://raw.communitydragon.org/latest/" target="_blank" rel="noopener">CommunityDragon</a> 的遊戲資料（大亂鬥 KIWI 清單）。效果中的數字以 X 表示。部分說明沿用競技場版本，數值可能不同。標籤由關鍵字自動判斷，可能有誤，可以在每張卡片手動修正。分數是簡化模型，不是勝率。我假設刷新會把卡換掉、舊卡拿不回來。裝備名稱沒有對照當前版本確認。</p>
+  <p class="alert">海克斯表現分數、熱門度與出裝來自 <a href="https://op.gg/lol/modes/aram" target="_blank" rel="noopener">OP.GG</a> 官方資料介面，抓取日期見下方。表現分數是 OP.GG 的綜合指標，不是勝率。熱門度很低的海克斯樣本少，已往英雄平均值修正，避免冷門海克斯分數虛高。出裝來自一般 ARAM 統計，因為 OP.GG 沒有提供大亂鬥專屬出裝，且尚未依你選的海克斯調整。海克斯顏色與效果文字來自 <a href="https://raw.communitydragon.org/latest/" target="_blank" rel="noopener">CommunityDragon</a>。我假設刷新後舊卡拿不回來。</p>
 </main>
 
 <script>
-const TAGS={ulthaste:"大絕加速",noult:"無法放大絕",ult:"大絕相關",cdr:"技能加速",ap:"魔攻",ad:"物攻",as:"攻速",crit:"暴擊",onhit:"普攻特效",
+const TIERZH={silver:"銀",gold:"金",prism:"稜彩",unknown:"?"};
+const TAGZH={ulthaste:"大絕加速",noult:"無法放大絕",ult:"大絕",cdr:"技能加速",ap:"魔攻",ad:"物攻",as:"攻速",crit:"暴擊",onhit:"普攻特效",
   hp:"生命",resist:"雙抗",heal:"治療護盾",trap:"召喚物",dot:"持續傷害",pen:"穿透",mobi:"跑速位移",life:"吸血",mana:"魔力",ctrl:"控場"};
-const TIER={silver:{zh:"銀",base:2},gold:{zh:"金",base:4},prism:{zh:"稜彩",base:6}};
-const STYLES=[
- {id:"teemo_shroom",group:"提摩",label:"提摩・蘑菇陣（到處種蘑菇）",
-  goal:"提摩的大絕就是蘑菇，所以「大絕加速」最重要（蘑菇充能更快），其次是技能加速和魔攻。「無法放大絕」的海克斯會被大幅扣分。召喚物類加成不確定是否對蘑菇有效，只給少量加分。",
-  w:{ulthaste:3,cdr:2.4,ap:2,dot:1.5,ult:.8,trap:.8,pen:1,mana:.5,noult:-12},items:["Malignance","Nashor's Tooth","Riftmaker","Sorcerer's Shoes"]},
- {id:"teemo_poison",group:"提摩",label:"提摩・普攻毒傷",goal:"普攻與持續傷害為主。",w:{onhit:3,as:2.5,dot:2.5,ap:2,cdr:1},items:["Nashor's Tooth","Blade of the Ruined King","Statikk Shiv"]},
- {id:"mage_burst",group:"法師",label:"法師・魔攻爆發",goal:"技能連發秒人。",w:{ap:3,cdr:2,pen:2,mana:1,ulthaste:1},items:["Rabadon's Deathcap","Void Staff","Shadowflame"]},
- {id:"mage_spam",group:"法師",label:"法師・技能轟炸",goal:"冷卻短，一直放技能。",w:{cdr:3,ap:2,mana:2,dot:1,ulthaste:1.5},items:["Malignance","Rabadon's Deathcap"]},
- {id:"mm_dps",group:"射手",label:"射手・持續輸出",goal:"站後排普攻輸出。",w:{as:3,crit:2.5,ad:2,life:1.5,onhit:1.5,pen:1.5},items:["Infinity Edge","Bloodthirster"]},
- {id:"mm_onhit",group:"射手",label:"射手・普攻特效",goal:"每下普攻附帶傷害。",w:{onhit:3,as:3,ad:1},items:["Blade of the Ruined King","Nashor's Tooth"]},
- {id:"tank_front",group:"坦克",label:"坦克・前排肉盾",goal:"吃傷害、控場。",w:{hp:3,resist:3,ctrl:2,heal:1},items:["Zhonya's Hourglass","Riftmaker"]},
- {id:"fighter_bruiser",group:"戰士",label:"戰士・近戰霸主",goal:"又肉又痛。",w:{life:2.5,hp:2,ad:2,pen:1.5,mobi:1},items:["Blade of the Ruined King","Riftmaker"]},
- {id:"assassin_burst",group:"刺客",label:"刺客・秒殺後排",goal:"一套技能帶走脆皮。",w:{ad:2.5,ap:2.5,pen:3,cdr:2,mobi:2},items:["Void Staff","Infinity Edge"]},
- {id:"support_enchant",group:"輔助",label:"輔助・護盾治療",goal:"強化隊友。",w:{heal:3,cdr:2.5,hp:1,mana:1.5},items:["Malignance","Zhonya's Hourglass"]}
-];
-const ITEM_BY_TAG={ap:"Rabadon's Deathcap",cdr:"Malignance",ulthaste:"Malignance",onhit:"Nashor's Tooth",as:"Nashor's Tooth",hp:"Riftmaker",pen:"Void Staff",
-  resist:"Zhonya's Hourglass",crit:"Infinity Edge",life:"Bloodthirster",dot:"Liandry's Torment"};
-
-let AUG={};            // 名稱 -> {tier,desc,src,tags}（來自 augments.json）
-let OVR={};            // 使用者修正過的標籤
-let S={style:"teemo_shroom",round:0,picks:[null,null,null,null],rows:[[],[],[],[]]};
+let CH={},AUG={},NOTES={},META={},ICON={};
+let S={champ:"",round:0,picks:[null,null,null,null],rows:[[],[],[],[]]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function load(){try{const o=localStorage.getItem("mh_ovr");if(o)OVR=JSON.parse(o);const s=localStorage.getItem("mh_state2");if(s)S=Object.assign(S,JSON.parse(s));}catch(_){}}
-function save(){try{localStorage.setItem("mh_ovr",JSON.stringify(OVR));localStorage.setItem("mh_state2",JSON.stringify(S));}catch(_){}}
-const style=()=>STYLES.find(s=>s.id===S.style)||STYLES[0];
-const info=name=>{const a=AUG[name];if(!a)return null;return {...a,tags:OVR[name]||a.tags};};
+const pct=x=>(x*100).toFixed(1)+"%";
+function load(){try{const s=localStorage.getItem("mh_state3");if(s)S=Object.assign(S,JSON.parse(s));}catch(_){}}
+function save(){try{localStorage.setItem("mh_state3",JSON.stringify(S));}catch(_){}}
 const newRow=()=>({name:"",rerolled:false});
 function ensureRows(r){while(S.rows[r].length<3)S.rows[r].push(newRow());}
+const champ=()=>CH[S.champ]||null;
 
-/* 分數 = 顏色底分 + 與玩法相符的標籤 + （第2輪起）與前幾輪的同方向加成 */
-function scoreOf(tier,tags,r){
-  const w=style().w,base=TIER[tier].base;
-  let fit=0;tags.forEach(t=>fit+=(w[t]||0)*1.5);
+/* 依熱門度（樣本）把表現分數往英雄平均拉，K 越大越保守 */
+const K=0.04;
+let model=null;
+function buildModel(){
+  const c=champ();if(!c||!c.augs){model=null;return;}
+  const tot=c.augs.reduce((a,x)=>a+x.pop,0)||1;
+  const prior=c.augs.reduce((a,x)=>a+x.perf*x.pop,0)/tot;
+  const adj={};c.augs.forEach(x=>adj[x.name]={perf:x.perf,pop:x.pop,adj:(x.perf*x.pop+prior*K)/(x.pop+K)});
+  const vals=Object.values(adj).map(x=>x.adj);
+  const floor=Math.min(...vals)-3;
+  // 英雄偏好方向：表現前 15 名的效果標籤
+  const top=Object.entries(adj).sort((a,b)=>b[1].adj-a[1].adj).slice(0,15);
+  const dir={};top.forEach(([n])=>((AUG[n]||{}).tags||[]).forEach(t=>dir[t]=(dir[t]||0)+1/15));
+  model={prior,adj,floor,dir};
+}
+function scoreOf(name,r){
+  const a=model.adj[name];
+  const base=a?a.adj:model.floor;
   let syn=0;const parts=[];
-  if(r>0){let n=0;
+  if(r>0){const tags=(AUG[name]||{}).tags||[];let n=0;
     S.picks.slice(0,r).filter(Boolean).forEach(p=>{
-      const pt=(info(p.name)||{tags:[]}).tags;
-      const shared=pt.filter(t=>tags.includes(t)&&(w[t]||0)>0);
-      if(shared.length&&n<2){syn+=1.5;n++;parts.push(`與「${p.name}」同方向（${shared.map(t=>TAGS[t]).join("、")}）`);}
+      const shared=((AUG[p.name]||{}).tags||[]).filter(t=>tags.includes(t)&&(model.dir[t]||0)>=.13&&t!=="noult");
+      if(shared.length&&n<2){syn+=2;n++;parts.push(`與「${p.name}」同方向（${shared.map(t=>TAGZH[t]).join("、")}）`);}
     });}
-  return {total:base+fit+syn,base,fit,syn,parts};
+  return {total:base+syn,base,syn,parts,listed:!!a};
 }
-const avgCache={};
-function baseline(tier,r){
-  const key=S.style+tier+r+S.picks.map(p=>p&&p.name).join();
-  if(avgCache[key]!=null)return avgCache[key];
-  const v=Object.entries(AUG).filter(([,a])=>a.tier===tier).map(([n])=>scoreOf(tier,info(n).tags,r).total);
-  return avgCache[key]=v.length?v.reduce((a,b)=>a+b,0)/v.length:TIER[tier].base+1;
+function baseline(tier){
+  const v=Object.keys(model.adj).filter(n=>(AUG[n]||{}).tier===tier).map(n=>model.adj[n].adj);
+  const all=v.length>=5?v:Object.values(model.adj).map(x=>x.adj);
+  return all.reduce((a,b)=>a+b,0)/all.length;
 }
-const clearCache=()=>{for(const k in avgCache)delete avgCache[k];};
 
-function renderStyleSelect(){
-  const g={};STYLES.forEach(s=>(g[s.group]=g[s.group]||[]).push(s));
-  $("style").innerHTML=Object.entries(g).map(([k,a])=>`<optgroup label="${k}">${a.map(s=>`<option value="${s.id}">${s.label}</option>`).join("")}</optgroup>`).join("");
-  $("style").value=S.style;$("goal").textContent=style().goal;
+function renderChamp(){
+  const c=champ();
+  if(!c){$("cinfo").innerHTML=`<p class="small muted">${S.champ?"找不到這個英雄，請從清單挑選。":"選好英雄後，下面的評分、最想抽到和出裝都會換成該英雄的數據。"}</p>`;return;}
+  const dir=Object.entries(model?model.dir:{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t])=>TAGZH[t]);
+  const note=NOTES[c.key];
+  $("cinfo").innerHTML=`<div class="stats"><span>ARAM 場數 <b>${(c.games||0).toLocaleString()}</b></span><span>勝率 <b>${c.wr!=null?pct(c.wr):"—"}</b></span><span>OP.GG 收錄海克斯 <b>${(c.augs||[]).length}</b></span>${dir.length?`<span>高表現海克斯常見方向：<b>${dir.join("、")}</b></span>`:""}</div>
+   ${note?`<p class="note"><b>特殊玩法：</b>${esc(note.text)}${note.src?` <span class="small">（${esc(note.src)}）</span>`:""}</p>`:""}`;
 }
 function renderTabs(){
   $("tabs").innerHTML=S.picks.map((p,i)=>`<button type="button" role="tab" class="tab${p?" done":""}" aria-selected="${i===S.round}" data-r="${i}"><b>第 ${i+1} 輪</b><span>${p?esc(p.name):"未選"}</span></button>`).join("");
 }
-function rowInner(row){
-  const a=info(row.name.trim());
-  const tagBtns=Object.entries(TAGS).map(([k,v])=>`<button type="button" class="tg" data-t="${k}" aria-pressed="${!!a&&a.tags.includes(k)}">${v}</button>`).join("");
-  return a?`<p class="desc"><span class="tier ${a.tier}">${TIER[a.tier].zh}</span>${esc(a.desc||"（遊戲資料沒有這個海克斯的說明）")}${a.src==="cherry"?' <span class="muted small">（沿用競技場說明）</span>':""}</p>
-    <div class="tags" aria-label="目前標籤">${a.tags.length?a.tags.map(t=>`<span class="tg" aria-pressed="true">${TAGS[t]}</span>`).join(""):'<span class="muted small">沒有偵測到標籤，請手動補上</span>'}</div>
-    <details class="edit"><summary>修正標籤</summary><div class="tags" role="group" style="margin-top:6px">${tagBtns}</div></details>`
-   :(row.name.trim()?`<p class="desc muted">資料庫裡找不到「${esc(row.name)}」，請從下拉選單挑選正確名稱。</p>`:"");
+function rowInfo(row){
+  const n=row.name.trim(),a=AUG[n];if(!n)return"";
+  if(!a)return`<p class="desc muted">找不到「${esc(n)}」，請從清單挑選正確名稱。</p>`;
+  const m=model&&model.adj[n];
+  return`<p class="desc"><span class="tier ${a.tier}">${TIERZH[a.tier]}</span>${esc(a.desc||"（遊戲資料沒有這個海克斯的說明，可能是新加入的）")}</p>
+   <p class="small muted">${m?`OP.GG：表現 ${m.perf.toFixed(1)}，熱門度 ${pct(m.pop)}${m.pop<.03?"（樣本少）":""}`:"OP.GG 沒有收錄這個海克斯在此英雄的數據，代表評級偏低"}</p>`;
 }
 function renderRound(){
   const r=S.round;ensureRows(r);const p=S.picks[r];
-  $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"（只看玩法）":"（已計入前 "+r+" 輪的選擇）"}</h2>
+  if(!model){$("round").innerHTML=`<h2>第 ${r+1} 輪</h2><p class="muted">先在上面選英雄。</p>`;return;}
+  $("round").innerHTML=`<h2>第 ${r+1} 輪${r===0?"":"（已計入前 "+r+" 輪）"}</h2>
    ${p?`<p>已選：<b>${esc(p.name)}</b>　<button class="btn" type="button" id="unlock">重選這一輪</button></p>`:""}
-   ${S.example&&r===0?`<p class="alert">下面三張是示範用的範例，不是遊戲抽到的。把名稱改成你這輪實際看到的海克斯，或 <button class="btn" type="button" id="clearex">清空範例</button></p>`:""}
    <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="addrow">＋ 新增選項（刷新後的卡、第 7、8 個選項）</button>
-   <button class="btn" type="button" id="reset">全部重來</button></div>`;
+   <button class="btn" type="button" id="reset">這把重來</button></div>`;
   S.rows[r].forEach((row,i)=>{
     const el=document.createElement("div");el.className="row";el.dataset.i=i;
-    el.innerHTML=`<div class="fields"><label>海克斯名稱<input type="text" list="names" data-f="name" value="${esc(row.name)}" autocomplete="off" placeholder="輸入名稱，例如：大絕循環"></label>
+    el.innerHTML=`<div class="fields"><label>海克斯名稱<input type="text" list="augs" data-f="name" value="${esc(row.name)}" autocomplete="off" placeholder="輸入看到的海克斯"></label>
       <label class="check"><input type="checkbox" data-f="rerolled"${row.rerolled?" checked":""}>已刷新過</label></div>
-      <div class="info">${rowInner(row)}</div>
+      <div class="info">${rowInfo(row)}</div>
       <div class="verdict"><span class="score"></span><span class="pill"></span><button class="btn primary" type="button" data-pick style="margin-left:auto">選這個</button><span class="why"></span></div>`;
     $("rows").appendChild(el);
   });
   updateScores();
 }
 function updateScores(){
-  const r=S.round,els=[...document.querySelectorAll("#rows .row")];
-  const res=els.map((el,i)=>{const row=S.rows[r][i],a=info(row.name.trim());return a?{row,a,sc:scoreOf(a.tier,a.tags,r)}:null;});
+  if(!model)return;const r=S.round,els=[...document.querySelectorAll("#rows .row")];
+  const res=els.map((el,i)=>{const row=S.rows[r][i],n=row.name.trim();return AUG[n]?{row,n,a:AUG[n],sc:scoreOf(n,r)}:null;});
   const valid=res.filter(Boolean);
   const best=valid.length>1?valid.reduce((x,y)=>y.sc.total>x.sc.total?y:x):null;
   els.forEach((el,i)=>{
     const o=res[i],score=el.querySelector(".score"),pill=el.querySelector(".pill"),why=el.querySelector(".why");
     el.querySelector("[data-pick]").hidden=!o;el.classList.toggle("best",!!o&&o===best);
     if(!o){score.textContent="";pill.className="pill";pill.textContent="";why.textContent="";return;}
-    const bl=baseline(o.a.tier,r);score.textContent=o.sc.total.toFixed(1);
+    const bl=baseline(o.a.tier);score.textContent=o.sc.total.toFixed(1);
     let c,t;
-    if(o===best){c="pick";t="目前最優";}
+    if(o===best){c="pick";t="選這張";}
     else if(o.sc.total<bl&&!o.row.rerolled){c="reroll";t="建議刷新";}
     else if(o.sc.total<bl){c="na";t="偏弱（已刷過）";}
     else{c="keep";t="可留";}
-    if(o.sc.fit<-5){c="na";t="和玩法衝突";}
     pill.className="pill "+c;pill.textContent=t;
-    const bits=[`${TIER[o.a.tier].zh}色底分 ${o.sc.base}`,`玩法 ${o.sc.fit>=0?"+":""}${o.sc.fit.toFixed(1)}`];
-    if(o.sc.syn)bits.push(`連動 +${o.sc.syn.toFixed(1)}：${o.sc.parts.join("；")}`);
-    bits.push(`同色平均 ${bl.toFixed(1)}（低於就建議刷新）`);
+    const bits=[o.sc.listed?`修正後表現 ${o.sc.base.toFixed(1)}`:"未收錄（視為低分）"];
+    if(o.sc.syn)bits.push(`連動 +${o.sc.syn}：${o.sc.parts.join("；")}`);
+    bits.push(`此英雄${o.a.tier==="unknown"?"":TIERZH[o.a.tier]+"色"}平均 ${bl.toFixed(1)}，低於就建議刷新`);
     why.textContent=bits.join("｜");
   });
 }
 function renderWish(){
+  if(!model){$("wish").innerHTML=`<h2>最想抽到</h2><p class="muted small">選英雄後顯示。</p>`;return;}
   const r=S.round,taken=new Set(S.picks.filter(Boolean).map(p=>p.name));
-  const cols=Object.keys(TIER).map(t=>{
-    const top=Object.keys(AUG).filter(n=>AUG[n].tier===t&&!taken.has(n)).map(n=>({n,s:scoreOf(t,info(n).tags,r).total}))
-      .sort((a,b)=>b.s-a.s).slice(0,5);
-    return `<div><span class="tier ${t}">${TIER[t].zh}</span><ol>${top.map(x=>`<li>${esc(x.n)} <span class="muted">${x.s.toFixed(1)}</span></li>`).join("")}</ol></div>`;
-  }).join("");
-  $("wish").innerHTML=`<h2>第 ${r+1} 輪最想抽到</h2><p class="small muted">依目前玩法和已選海克斯，各顏色分數最高的五個。看到就拿，沒看到就照上面的刷新建議。</p><div class="wish">${cols}</div>`;
+  const names=Object.keys(model.adj).filter(n=>AUG[n]&&!taken.has(n));
+  const col=t=>names.filter(n=>AUG[n].tier===t).map(n=>({n,s:scoreOf(n,r).total})).sort((a,b)=>b.s-a.s).slice(0,5);
+  const sleepers=names.filter(n=>model.adj[n].pop>=.01&&model.adj[n].pop<.05).sort((a,b)=>model.adj[b].perf-model.adj[a].perf).slice(0,5);
+  $("wish").innerHTML=`<h2>第 ${r+1} 輪最想抽到</h2>
+   <p class="small muted">此英雄在 OP.GG 表現最好的海克斯，依顏色分組，已計入你前幾輪的選擇。看到就拿。</p>
+   <div class="wish">${["silver","gold","prism"].map(t=>`<div><span class="tier ${t}">${TIERZH[t]}</span><ol>${col(t).map(x=>`<li>${esc(x.n)} <span>${x.s.toFixed(1)}</span></li>`).join("")||"<li class='muted'>無資料</li>"}</ol></div>`).join("")}</div>
+   ${sleepers.length?`<p class="small"><b>冷門高表現（特殊玩法候選，樣本少）：</b>${sleepers.map(n=>`${esc(n)}（${model.adj[n].perf.toFixed(0)}）`).join("、")}</p>`:""}`;
+}
+function itemRow(k,g,total){
+  if(!g)return"";const wr=g.play?g.win/g.play:0;
+  const it=n=>`<span class="it">${ICON[n]?`<img src="${ICON[n]}" alt="">`:""}${esc(n)}</span>`;
+  return`<span class="k">${k}</span><span>${g.items.map(it).join('<span class="arrow">→</span>')}</span><span class="wr">勝率 ${pct(wr)}・${g.play.toLocaleString()} 場</span>`;
 }
 function renderPlan(){
-  const p=S.picks.filter(Boolean),st=style();
-  if(p.length<2){$("plan").innerHTML=`<h2>出裝規劃</h2><p class="muted small">第 2 輪選完後，這裡會依你的海克斯調整。目前先照玩法預設：${st.items.map(esc).join("、")}。</p>`;return;}
-  const cnt={};p.forEach(x=>(info(x.name)||{tags:[]}).tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
-  const list=st.items.map((n,i)=>({n,why:i===0?"玩法核心，先做":"玩法預設"}));
-  Object.entries(cnt).sort((a,b)=>b[1]*(st.w[b[0]]||0)-a[1]*(st.w[a[0]]||0)).forEach(([t,c])=>{
-    const it=ITEM_BY_TAG[t];if(!it||!(st.w[t]>0))return;
-    const why=`海克斯有「${TAGS[t]}」${c>1?"×"+c:""}`,ex=list.find(x=>x.n===it);
-    if(ex)ex.why+="；"+why;else list.push({n:it,why});
-  });
-  $("plan").innerHTML=`<h2>出裝規劃（第 3 輪前先買好）</h2><p class="small muted">依你已選：${p.map(x=>esc(x.name)).join("、")}</p>
-   <ul class="list">${list.map((x,i)=>`<li><b>${i+1}. ${esc(x.n)}</b><span class="muted small">${esc(x.why)}</span></li>`).join("")}</ul>`;
+  const c=champ();
+  if(!c){$("plan").innerHTML=`<h2>出裝</h2><p class="muted small">選英雄後顯示。</p>`;return;}
+  const done=S.picks.filter(Boolean).length>=2;
+  $("plan").innerHTML=`<h2>${done?"出裝（第 3 輪前先買好）":"出裝"}</h2>
+   ${done?"":`<p class="small muted">第 2 輪選完前可以先照這個方向買。</p>`}
+   <div class="items">${itemRow("起手",c.starter)}${itemRow("鞋子",c.boots)}${itemRow("核心",c.core)}${(c.fourth||[]).map((g,i)=>itemRow(i?"":"第 4 件",g)).join("")}</div>`;
 }
-function renderAll(){renderStyleSelect();renderTabs();renderRound();renderWish();renderPlan();}
+function renderAll(){renderChamp();renderTabs();renderRound();renderWish();renderPlan();}
 
-$("style").onchange=e=>{S.style=e.target.value;$("goal").textContent=style().goal;clearCache();save();renderRound();renderWish();renderPlan();};
+$("champ").addEventListener("input",e=>{
+  const v=e.target.value.trim();const hit=Object.values(CH).find(c=>c.name===v||c.key.toLowerCase()===v.toLowerCase());
+  const nk=hit?hit.key:v;if(nk===S.champ)return;
+  S.champ=nk;S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;buildModel();save();renderAll();
+});
 $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.round=+b.dataset.r;save();renderTabs();renderRound();renderWish();};
 $("round").addEventListener("input",e=>{
   const el=e.target.closest(".row"),f=e.target.dataset.f;if(!el||!f)return;
   const row=S.rows[S.round][+el.dataset.i];
-  if(S.example){S.example=false;const n=document.querySelector("#round .alert");if(n)n.remove();}
-  if(f==="rerolled")row.rerolled=e.target.checked;
-  else{row.name=e.target.value;el.querySelector(".info").innerHTML=rowInner(row);}
+  if(f==="rerolled")row.rerolled=e.target.checked;else{row.name=e.target.value;el.querySelector(".info").innerHTML=rowInfo(row);}
   save();updateScores();
 });
 $("round").addEventListener("click",e=>{
   const el=e.target.closest(".row");
-  const t=e.target.closest("details .tg");
-  if(t&&el){const row=S.rows[S.round][+el.dataset.i],n=row.name.trim(),a=info(n);if(!a)return;
-    const k=t.dataset.t,tags=a.tags.includes(k)?a.tags.filter(x=>x!==k):[...a.tags,k];OVR[n]=tags;clearCache();save();
-    el.querySelector(".info").innerHTML=rowInner(row);el.querySelector("details").open=true;updateScores();renderWish();return;}
-  if(e.target.closest("[data-pick]")&&el){const n=S.rows[S.round][+el.dataset.i].name.trim();
-    S.picks[S.round]={name:n};if(S.round<3)S.round++;clearCache();save();renderAll();return;}
+  if(e.target.closest("[data-pick]")&&el){S.picks[S.round]={name:S.rows[S.round][+el.dataset.i].name.trim()};if(S.round<3)S.round++;save();renderAll();return;}
   if(e.target.id==="addrow"){S.rows[S.round].push(newRow());save();renderRound();return;}
-  if(e.target.id==="unlock"){for(let k=S.round;k<4;k++)S.picks[k]=null;clearCache();save();renderAll();return;}
-  if(e.target.id==="reset"||e.target.id==="clearex"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;S.example=false;clearCache();save();renderAll();}
+  if(e.target.id==="unlock"){for(let k=S.round;k<4;k++)S.picks[k]=null;save();renderAll();return;}
+  if(e.target.id==="reset"){S.picks=[null,null,null,null];S.rows=[[],[],[],[]];S.round=0;save();renderAll();}
 });
 
 load();
-fetch("augments.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(list=>{
-  list.forEach(a=>AUG[a.name]={tier:a.tier,desc:a.desc,src:a.src,tags:a.tags});
-  const dl=document.createElement("datalist");dl.id="names";
-  dl.innerHTML=Object.keys(AUG).sort().map(n=>`<option value="${esc(n)}">`).join("");document.body.appendChild(dl);
-  if(!S.rows[0].some(x=>x.name)&&!S.picks.some(Boolean)){S.rows[0]=[{name:"大絕循環",rerolled:false},{name:"基本功夫",rerolled:false},{name:"蠻力重擊",rerolled:false}];S.example=true;}
-  renderAll();
-}).catch(err=>{$("round").innerHTML=`<p>海克斯資料載入失敗（${esc(err.message)}）。請重新整理頁面。</p>`;});
-renderStyleSelect();renderTabs();
+fetch("item_icons.json").then(r=>r.ok?r.json():{}).then(x=>{ICON=x;if(champ())renderPlan();}).catch(()=>{});
+Promise.all(["champions.json","augments.json","notes.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})))
+.then(([ch,aug,notes])=>{
+  META=ch._meta||{};delete ch._meta;CH=ch;NOTES=notes;aug.forEach(a=>AUG[a.name]=a);
+  Object.values(CH).forEach(c=>(c.augs||[]).forEach(x=>{if(!AUG[x.name])AUG[x.name]={name:x.name,tier:"unknown",desc:"",tags:[]};}));
+  const dl1=document.createElement("datalist");dl1.id="champs";dl1.innerHTML=Object.values(CH).sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant")).map(c=>`<option value="${esc(c.name)}">${esc(c.key)}</option>`).join("");
+  const dl2=document.createElement("datalist");dl2.id="augs";dl2.innerHTML=Object.keys(AUG).sort().map(n=>`<option value="${esc(n)}">`).join("");
+  document.body.append(dl1,dl2);
+  if(!S.champ)S.champ="Teemo";
+  $("champ").value=champ()?champ().name:S.champ;
+  if(META.fetched)document.querySelector(".alert").insertAdjacentHTML("beforeend",` 資料抓取日期：${esc(META.fetched)}。`);
+  buildModel();renderAll();
+}).catch(err=>{$("round").innerHTML=`<p>資料載入失敗（${esc(err.message)}），請重新整理。</p>`;});
 </script>
