@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TPBL 年中頒獎</title>
+<meta name="claude:search" content="TPBL 夢幻籃球聯盟的年中頒獎典禮。點一下換下一頁，有音樂和音效，每頁從球館屋頂掉下一面錦旗、揭曉一個獎，壓軸是年中 MVP，最後是九週總分和戰績排行。A tap-through fantasy basketball midseason awards ceremony, like a story or slideshow, set in an animated arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#3a0d0a;--navy:#14305e;--ball:#ffc93c;--cloth:#fff6ea;--text:#1d1a19}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:relative}
+h1,h2,h3,p,ol{margin:0;padding:0}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+#deck{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#deck::-webkit-scrollbar{display:none}
+#deck>section{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden auto;padding:0 20px 84px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:clamp(44px,9vw,72px);line-height:1.1;font-weight:900;text-align:center}
+.open{justify-content:space-between}.open>div{padding-top:7vh;text-align:center}
+.lead{margin-top:14px;font-size:18px}
+.go{display:inline-block;margin-top:20px;padding:10px 24px;border-radius:26px;background:var(--ball);color:var(--text);font-weight:900;font-size:18px}
+.tip{font-size:14px;margin-top:10px}
+.cup{flex:none;width:min(74vw,30vh,360px)}.cup svg{display:block;width:100%}
+.hang{position:relative;padding-top:12px;--c:var(--cloth);--t:var(--ball);--n:var(--navy);--i:var(--text)}
+.hang::before{content:"";position:absolute;inset:2px -8px auto;height:14px;border-radius:7px;background:linear-gradient(#ffe39a,#e0a01c 60%,#a86c08);z-index:2}
+.flag,.flag::before,.flag::after{clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 34px),0 100%)}
+.flag{position:relative;height:100%;background:var(--t);color:var(--i);text-align:center;padding:30px 18px 62px;display:flex;flex-direction:column;align-items:center}
+.flag::before{content:"";position:absolute;inset:0 7px 9px;background:var(--c)}
+.flag::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(0 0 0/.28),transparent 34px),repeating-linear-gradient(90deg,rgb(0 0 0/.09) 0,transparent 22px,rgb(255 255 255/.1) 44px,transparent 62px,rgb(0 0 0/.09) 84px);pointer-events:none}
+.flag>*{position:relative;z-index:1}
+.flag svg{overflow:visible;width:92px;height:92px;display:block;margin-bottom:10px}
+.flag h3{font-size:21px;font-weight:900;line-height:1.3}
+.num{font:400 54px/1.1 Anton,Impact,sans-serif;margin-top:4px;color:var(--n)}
+.unit{font-size:14px;font-weight:700}
+.team{font-size:18px;font-weight:900;line-height:1.35;margin-top:12px}
+.why{font-size:15px;margin-top:6px;max-width:19em;text-wrap:balance}
+.navy{--c:var(--navy);--i:#fff;--n:var(--ball)}
+.red{--c:#c43a1f;--t:#fff6ea;--i:#fff;--n:#fff}
+
+.mvp{--c:var(--ball);--t:#fff6ea}
+#deck .hang{flex:none;width:min(100%,370px)}
+#deck .flag{padding:clamp(28px,5vh,48px) 24px 72px;height:auto}
+#deck .flag svg{width:clamp(84px,18vh,140px);height:clamp(84px,18vh,140px)}
+.flag h3{font-size:28px}.num{font-size:clamp(72px,14vh,108px);line-height:1.08}.unit{font-size:16px}
+.team{font-size:27px;margin-top:10px}.why{font-size:17px}
+.mvp .num{font-size:clamp(104px,20vh,158px)}.mvp .team{font-size:34px}
+.fin{justify-content:space-between}.fin .cup{width:min(50vw,20vh,240px)}
+@media(max-height:640px){.open .cup{width:26vh}.why{font-size:15px}.team{font-size:23px}#deck .flag{padding:20px 20px 56px}.table .src{font-size:13px}}
+.table{justify-content:safe center;padding-top:20px!important}
+.wood{flex:none;width:min(100%,860px);color:var(--text);border-radius:14px;padding:clamp(16px,3vw,32px);background:repeating-linear-gradient(90deg,rgb(120 60 10/.2) 0 2px,transparent 2px 58px),linear-gradient(#efbd80,#dfa25c);box-shadow:0 10px 0 rgb(0 0 0/.25)}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.2;font-weight:900;margin-bottom:14px}
+ol{list-style:none;display:grid;gap:8px}
+li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 58px;gap:2px 14px;align-items:center}li b{line-height:1.3}
+.bar{display:block;height:28px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;line-height:28px;text-align:right;padding-right:12px;border-radius:0 14px 14px 0}
+li:first-child .bar{background:#b5301a}.rec{font:400 20px/1 Anton,Impact,sans-serif;text-align:right}
+.src{font-size:13px;margin-top:14px;line-height:1.5}
+nav{position:absolute;inset:auto 0 0;padding:12px 16px 16px;display:flex;gap:12px;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+nav button{pointer-events:auto;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--navy);color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
+#next{background:var(--ball);color:var(--text);min-width:112px}
+nav button:disabled{visibility:hidden}nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#at{min-width:74px;text-align:center;font-weight:900;color:var(--text);background:var(--cloth);border-radius:16px;padding:3px 10px}
+nav #prev,nav #mo,nav #au{width:48px;padding:0;flex:none;display:grid;place-items:center}nav svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.off,.is-off .on{display:none}.is-off .off{display:inline}
+#conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}#conf i{position:absolute;top:-24px;width:9px;height:15px;opacity:0}
+.hang{transform-origin:50% 0}.flag svg *,.cup g,.scene g{transform-box:fill-box}
+@media(max-width:640px){li{grid-template-columns:minmax(0,1fr) auto}li .bar{grid-row:2;grid-column:1/-1;height:min(20px,2.7vh);line-height:min(20px,2.7vh);font-size:13px}ol{gap:min(5px,.6vh)}li b{line-height:1.2}li b{font-size:15px}.rec{font-size:17px}nav{gap:8px;padding-inline:10px}#next{min-width:96px}#at{min-width:66px;padding:3px 6px}.table{padding-top:8px!important}.wood{padding:12px 16px}h2{margin-bottom:6px}.src{margin-top:8px;line-height:1.4}}
+@media(prefers-reduced-motion:reduce){#mo,#conf{display:none}}
+@media(prefers-reduced-motion:no-preference){
+.live .hang{animation:swing 2.4s ease-out,sway 6s 2.4s ease-in-out infinite}
+.tap .hang{animation:drop .8s cubic-bezier(.3,1.25,.5,1) both,sway 6s .8s ease-in-out infinite}
+.tap .team{animation:show .5s 1s cubic-bezier(.3,1.8,.5,1) both}.tap .why{animation:show .5s 1.35s ease-out both}
+.live .tro{transform-origin:50% 100%;animation:land .8s .3s cubic-bezier(.3,1.5,.5,1) both}
+.live .hb{transform-origin:50% 50%;animation:hop 2.6s 1.4s ease-in-out infinite}
+.live .go{animation:beat 1.3s ease-in-out infinite alternate}
+#beams path:nth-child(1){transform-origin:150px 84px}#beams path:nth-child(2){transform-origin:450px 84px}#beams path:nth-child(3){transform-origin:750px 84px}#beams path:nth-child(4){transform-origin:1050px 84px}
+#beams path{transform-box:view-box;animation:beam 7s ease-in-out infinite alternate}#beams path:nth-child(even){animation-direction:alternate-reverse}
+#beams path:nth-child(even){animation-direction:alternate-reverse}
+#crowd>g{animation:cheer 1.1s ease-in-out infinite alternate}#crowd>g:nth-child(even){animation-delay:-.6s}
+.party #conf i{animation:fall var(--d) var(--w) linear infinite both}
+.live .magnet .b{animation:pull 1.6s ease-in infinite}
+.live .wing .b{animation:float 1.2s ease-in-out infinite alternate}
+.live .wing>path:nth-child(-n+2){transform-origin:50% 100%;animation:flap .3s ease-in-out infinite alternate}
+.live .swap>path{transform-box:view-box;transform-origin:50% 50%;animation:spin 5s linear infinite}
+.live .gate{animation:knock 3s infinite}
+.live .talk>path{transform-origin:50% 100%;animation:pop 2.4s ease-in-out infinite}.live .talk>path:nth-child(2),.live .talk>path:nth-child(3){animation-delay:-1.2s}
+.live .mug>path:nth-child(5){animation:steam 2.2s ease-out infinite}
+.live .fire>path{transform-origin:50% 100%;animation:lick .45s ease-in-out infinite alternate}.live .fire>path:nth-child(2){animation-duration:.32s}
+.live .ring>path:last-child{animation:wink 1s ease-in-out infinite alternate}.live .ring{animation:float 2s ease-in-out infinite alternate}
+.live .lotus .b{animation:float 1.8s ease-in-out infinite alternate}
+.live .rain>path:nth-child(3){animation:drip .8s linear infinite}
+li .bar{transform-origin:0 50%}.live li .bar{animation:grow 1s cubic-bezier(.2,.8,.3,1) both}
+.stop *{animation-play-state:paused!important}
+}
+@keyframes show{from{transform:scale(.4);opacity:0}}
+@keyframes beat{to{transform:scale(1.07)}}
+@keyframes drop{from{transform:translateY(-110%)}}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(.9deg)}75%{transform:rotate(-.9deg)}}
+@keyframes swing{0%{transform:rotate(0)}15%{transform:rotate(5deg)}38%{transform:rotate(-3.5deg)}60%{transform:rotate(2deg)}80%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
+@keyframes land{from{transform:translateY(-60px) scale(.6);opacity:0}}
+@keyframes hop{0%,45%,100%{transform:none}20%{transform:translateY(-34px) rotate(25deg)}32%{transform:translateY(2px)}}
+@keyframes beam{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes cheer{to{transform:translateY(-9px)}}
+@keyframes fall{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(var(--x),1000px) rotate(900deg);opacity:0}}
+@keyframes pull{0%{transform:translateY(-22px)}60%,100%{transform:none}}
+@keyframes float{from{transform:translateY(3px)}to{transform:translateY(-6px)}}
+@keyframes flap{to{transform:scaleY(.55)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes knock{0%,20%,100%{transform:none}3%,9%,15%{transform:translateX(-4px)}6%,12%,18%{transform:translateX(4px)}}
+@keyframes pop{0%,30%,100%{transform:none}12%{transform:translateY(-6px)}}
+@keyframes steam{from{transform:translateY(6px);opacity:0}40%{opacity:1}to{transform:translateY(-8px);opacity:0}}
+@keyframes lick{to{transform:scale(.94,1.1)}}
+@keyframes wink{to{opacity:.15}}
+@keyframes drip{from{transform:translateY(-4px);opacity:0}30%{opacity:1}to{transform:translateY(16px);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+</style></head><body>
+<svg class="scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0807"/><stop offset="1" stop-color="#9c2917"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".42"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98440"/><stop offset="1" stop-color="#eab673"/></linearGradient></defs>
+<path fill="url(#air)" d="M0 0h1200v760H0z"/>
+<g id="crowd"></g>
+<path fill="#14305e" d="M0 566h1200v40H0z"/><path fill="#0c2145" d="M0 598h1200v8H0z"/>
+<path fill="url(#wood)" d="M0 606h1200v154H0z"/><g id="planks" stroke="#a8682c" stroke-width="2" opacity=".45"></g>
+<g fill="none" stroke="#fff" stroke-width="5" opacity=".85"><ellipse cx="600" cy="694" rx="330" ry="50"/><path d="M0 622h1200"/></g>
+<g stroke="#1a0504" stroke-width="9" fill="none"><path d="M0 26h1200M0 74h1200"/><path stroke-width="5" d="M0 74l60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48 60-48 60 48"/></g>
+<g id="beams" fill="url(#beam)"><path d="M130 84h40l190 530H-60z"/><path d="M430 84h40l150 530H240z"/><path d="M730 84h40l190 530H580z"/><path d="M1030 84h40l190 530H840z"/></g>
+<g fill="#fff3cf"><path d="M124 74h52l-6 16h-40zM424 74h52l-6 16h-40zM724 74h52l-6 16h-40zM1024 74h52l-6 16h-40z"/></g>
+</svg>
+<main id="deck" aria-label="頒獎典禮，點一下看下一頁">
+<section class="open"><div><h1>TPBL<br>年中頒獎</h1><p class="lead">打完 9 週，10 隊都有獎。</p><p class="go">點一下開始</p><p class="tip">有音樂和音效，記得開聲音</p></div><div class="cup"><svg viewBox="0 0 330 330" role="img" aria-label="頂著籃球的金色冠軍獎盃">
+<defs><linearGradient id="gold"><stop offset="0" stop-color="#ffe493"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#d98c12"/></linearGradient></defs>
+<ellipse cx="172" cy="314" rx="134" ry="12" fill="#7a4314" opacity=".45"/>
+<g class="tro"><path d="M80 262h170l14 50H66z" fill="#14305e"/><path d="M186 262h64l14 50h-70z" fill="#0c2145"/><path d="M118 276h94v22h-94z" fill="#ffc93c"/>
+<path d="M118 244h94l10 18H108z" fill="url(#gold)"/><path d="M150 196h30c0 24 8 38 26 48h-82c18-10 26-24 26-48z" fill="url(#gold)"/>
+<path d="M82 112C22 92 16 178 112 178M248 112c60-20 66 66-30 66" fill="none" stroke="#e8a51f" stroke-width="15" stroke-linecap="round"/><path d="M82 108C26 90 18 160 90 172" fill="none" stroke="#ffe493" stroke-width="4" stroke-linecap="round"/>
+<g class="hb"><circle cx="165" cy="70" r="62" fill="#e8642f"/><path d="M203 21a62 62 0 0 1-76 98c54-4 92-44 76-98z" fill="#b8401a"/>
+<g fill="none" stroke="#2a120b" stroke-width="4"><circle cx="165" cy="70" r="62"/><path d="M103 70h124M165 8v124M122 26c28 24 28 64 0 88M208 26c-28 24-28 64 0 88"/></g>
+</g><path d="M72 98h186c0 66-34 108-93 108S72 164 72 98z" fill="url(#gold)"/><path d="M96 112c2 38 14 62 34 76" fill="none" stroke="#fff6d8" stroke-width="8" stroke-linecap="round"/>
+<path d="M66 92h198v14H66z" rx="7" fill="#ffe493"/><path d="M190 92h74v14h-74z" fill="#e8a51f"/>
+<path id="st" d="M165 128l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#b5301a"/>
+</g></svg></div></section>
+<section class="fin" id="fin"><div class="hang mvp"><div class="flag"><h3>年中 MVP</h3><p class="num">18-0</p><p class="team">Podcast P</p><p class="why">9 週總分 11,160，全聯盟最高，而且每週得分都在前 5。</p></div></div><div class="cup"><svg viewBox="0 0 330 330" role="img" aria-label="頂著籃球的金色冠軍獎盃">
+<defs><linearGradient id="gold2"><stop offset="0" stop-color="#ffe493"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#d98c12"/></linearGradient></defs>
+<ellipse cx="172" cy="314" rx="134" ry="12" fill="#7a4314" opacity=".45"/>
+<g class="tro"><path d="M80 262h170l14 50H66z" fill="#14305e"/><path d="M186 262h64l14 50h-70z" fill="#0c2145"/><path d="M118 276h94v22h-94z" fill="#ffc93c"/>
+<path d="M118 244h94l10 18H108z" fill="url(#gold2)"/><path d="M150 196h30c0 24 8 38 26 48h-82c18-10 26-24 26-48z" fill="url(#gold2)"/>
+<path d="M82 112C22 92 16 178 112 178M248 112c60-20 66 66-30 66" fill="none" stroke="#e8a51f" stroke-width="15" stroke-linecap="round"/><path d="M82 108C26 90 18 160 90 172" fill="none" stroke="#ffe493" stroke-width="4" stroke-linecap="round"/>
+<g class="hb"><circle cx="165" cy="70" r="62" fill="#e8642f"/><path d="M203 21a62 62 0 0 1-76 98c54-4 92-44 76-98z" fill="#b8401a"/>
+<g fill="none" stroke="#2a120b" stroke-width="4"><circle cx="165" cy="70" r="62"/><path d="M103 70h124M165 8v124M122 26c28 24 28 64 0 88M208 26c-28 24-28 64 0 88"/></g>
+</g><path d="M72 98h186c0 66-34 108-93 108S72 164 72 98z" fill="url(#gold2)"/><path d="M96 112c2 38 14 62 34 76" fill="none" stroke="#fff6d8" stroke-width="8" stroke-linecap="round"/>
+<path d="M66 92h198v14H66z" rx="7" fill="#ffe493"/><path d="M190 92h74v14h-74z" fill="#e8a51f"/>
+<path d="M165 128l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#b5301a"/>
+</g></svg></div></section>
+<section class="table"><div class="wood"><h2>9 週總分和戰績</h2><ol id="rank"></ol><p class="src">ESPN 資料，總分和戰績算到第 9 週，撿人和交易算到 2026/12/22。撿人得分只算先發。每週兩場戰績：對戰，和得分有沒有進前 5。</p></div></section>
+</main>
+<div id="conf" aria-hidden="true"></div>
+<nav aria-label="換頁"><button id="prev" type="button" aria-label="上一頁"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="at" aria-live="polite"></span><button id="next" type="button">下一頁</button><button id="mo" type="button" aria-label="暫停動畫"><svg viewBox="0 0 24 24"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button><button id="au" type="button" aria-label="關掉聲音"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="on" d="M16.500 9.500q2 2.500 0 5M19 7q4 5 0 10"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></nav>
+<script>{
+const $=i=>document.getElementById(i);
+const ball=(x,y,r)=>`<g class="b"><g transform="translate(${x} ${y}) scale(${r/20})"><circle r="20" fill="#f07a3a"/><path d="M12-16A20 20 0 0 1-12 16C6 14 18 0 12-16z" fill="#c94f1c"/><path d="M-20 0h40M0-20v40M-14-14c9 8 9 20 0 28M14-14c-9 8-9 20 0 28" fill="none" stroke="#2a120b" stroke-width="2"/><circle r="20" fill="none" stroke="#2a120b" stroke-width="2"/></g></g>`;
+const I={
+magnet:`<path d="M14 12v30a36 36 0 0 0 72 0V12H64v30a14 14 0 0 1-28 0V12z" fill="#e2452a"/><path d="M64 12h22v30a36 36 0 0 1-30 35l-4-21a14 14 0 0 0 12-14z" fill="#a82a14"/><path d="M14 8h22v14H14zM64 8h22v14H64z" fill="#dfe5ee"/>${ball(50,26,13)}<path d="M24 86l-6 8M50 88v9M76 86l6 8" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/>`,
+wing:`<path d="M34 52C10 50 2 30 6 14c10 12 22 12 34 20zM66 52c24-2 32-22 28-38-10 12-22 12-34 20z" fill="#fff"/><path d="M34 52C20 50 12 42 9 32c10 8 20 8 28 12zM66 52c14-2 22-10 25-20-10 8-20 8-28 12z" fill="#b9c6dc"/>${ball(50,50,21)}<path d="M36 82v8M50 80v14M64 82v8" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`,
+swap:`<path d="M12 40a40 40 0 0 1 66-18l8-9 4 32-32-4 9-9a26 26 0 0 0-41 12z" fill="#fff"/><path d="M88 60a40 40 0 0 1-66 18l-8 9-4-32 32 4-9 9a26 26 0 0 0 41-12z" fill="#ffc93c"/>${ball(50,50,15)}`,
+gate:`<path d="M8 8h84v86H8z" fill="#5b6474"/><path d="M16 18h68v76H16z" fill="#c3ccd9"/><path d="M16 26h68M16 38h68M16 50h68M16 62h68M16 74h68M16 86h68" stroke="#7d889a" stroke-width="4"/><path d="M8 6h84v14H8z" fill="#39414f"/><path d="M36 58h28v24H36z" fill="#ffc93c"/><path d="M52 58h12v24H52z" fill="#d98c12"/><path d="M41 58v-8a9 9 0 0 1 18 0v8" fill="none" stroke="#39414f" stroke-width="5"/><circle cx="50" cy="69" r="4" fill="#1d1a19"/>`,
+talk:`<path d="M8 12h54a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H32L18 66V52H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#fff"/><path d="M42 40h46a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-4v14L70 80H42a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8z" fill="#ffc93c"/><path d="M52 60l10 10 18-20" fill="none" stroke="#14305e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 26h40" stroke="#b9c6dc" stroke-width="6" stroke-linecap="round"/>`,
+mug:`<path d="M72 46h8a14 14 0 0 1 0 28h-8" fill="none" stroke="#a82a14" stroke-width="8"/><path d="M14 38h60v42a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z" fill="#e2452a"/><path d="M54 38h20v42a12 12 0 0 1-12 12h-14c6-14 8-34 6-54z" fill="#a82a14"/><ellipse cx="44" cy="38" rx="30" ry="7" fill="#4a2412"/><path d="M30 26c-6-8 6-10 0-20M46 26c-6-8 6-10 0-20M62 26c-6-8 6-10 0-20" fill="none" stroke="#14305e" stroke-width="4" stroke-linecap="round"/>${ball(36,66,12)}`,
+fire:`<path d="M52 2c6 18 32 26 32 56a34 34 0 0 1-68 2c0-18 12-24 14-40 8 4 12 10 12 18 8-8 12-20 10-36z" fill="#ffc93c"/><path d="M54 24c4 14 20 20 20 40a24 24 0 0 1-48 0c0-12 8-16 10-26 6 4 8 8 8 12 6-6 10-14 10-26z" fill="#f07a3a"/>${ball(50,70,20)}`,
+ring:`<circle cx="50" cy="66" r="25" fill="none" stroke="#e8a51f" stroke-width="10"/><path d="M27 56a25 25 0 0 1 22-15" fill="none" stroke="#ffe493" stroke-width="4"/><path d="M30 14h40l12 14-32 26-32-26z" fill="#4f9be0"/><path d="M50 54l32-26H62z" fill="#1f5fa8"/><path d="M30 14h40l-8 14H38z" fill="#bfe0ff"/><path d="M14 8v10M9 13h10M88 44v8M84 48h8" stroke="#e2452a" stroke-width="4" stroke-linecap="round"/>`,
+lotus:`${ball(50,32,18)}<path d="M50 44c14 12 14 32 0 44-14-12-14-32 0-44z" fill="#ffd3dc"/><path d="M28 50c16 6 22 20 22 38-18-2-26-18-22-38zM72 50c-16 6-22 20-22 38 18-2 26-18 22-38z" fill="#f79bb0"/><path d="M6 62c20-2 36 8 44 26-20 6-38-4-44-26zM94 62c-20-2-36 8-44 26 20 6 38-4 44-26z" fill="#e0607f"/>`,
+rain:`<path d="M26 50a18 18 0 0 1 0-36 24 24 0 0 1 44-4 20 20 0 0 1 6 40z" fill="#8a97ab"/><path d="M76 50H40c20-4 32-20 30-40a20 20 0 0 1 6 40z" fill="#66738a"/><path d="M22 58l-5 12M80 58l-5 12M34 58l-3 8M68 58l-3 8" stroke="#3d86d0" stroke-width="5" stroke-linecap="round"/>${ball(50,76,17)}`};
+const A=[["最冤","873", "分", "村BA省隊", "第 8 週得分全聯盟第 2，偏偏對上第 1 的 K&#8209;Town。", "rain", ""],
+["佛系高手","6", "次撿人", "6布朗大急拔", "撿人全聯盟最少，總分照樣排第 3。", "lotus", "navy"],
+["過勞總管","62", "次撿人", "原住民山莊", "撿人最多，9 筆交易也是最多。", "mug", ""],
+["最好談","6", "筆", "桃園台啤永豐雲豹", "接受交易全聯盟最多，第二名是 4 筆。", "talk", "red"],
+["鐵門獎","9", "次拒絕", "aespa", "拒絕交易全聯盟最多。想敲門，請先準備好大禮。", "gate", "navy"],
+["最後悔放生","1", "天", "她很壞嘟嘟嘟", "10/24 放掉 Adebayo，隔天就被 Firebugs 撿走。", "wing", "navy"],
+["最神撿人","1,105", "分", "Chicago Firebugs", "10/25 撿到 Adebayo，先發得分是全聯盟撿人第一。", "magnet", ""],
+["最佳交易","39.4", "場均", "aespa", "12/14 換來 Harden，到隊後 5 場平均將近 40 分。", "swap", "red"],
+["最會贏球","12-6", "戰績", "K-Town Ja Wick", "總分第 7，戰績卻排第 3，而且沒做過交易。", "ring", ""],
+["單週火力","1,658", "分", "17*3PTS's Pointed Team", "第 5 週打出本季單週最高分，贏了 768 分。", "fire", "navy"]];
+const R=[["Podcast P",11160,"18-0"],["aespa",10591,"13-5"],["6布朗大急拔",10373,"9-9"],["Chicago Firebugs",10277,"9-9"],["17*3PTS's Pointed Team",10253,"8-10"],["原住民山莊",10073,"10-8"],["K-Town Ja Wick",9774,"12-6"],["她很壞嘟嘟嘟",9300,"7-11"],["桃園台啤永豐雲豹",9025,"3-15"],["村BA省隊",8260,"1-17"]];
+$("fin").insertAdjacentHTML("beforebegin",A.map(a=>`<section><div class="hang ${a[6]}"><div class="flag"><svg class="${a[5]}" viewBox="0 0 100 100" aria-hidden="true">${I[a[5]]}</svg><h3>${a[0]}</h3><p class="num">${a[1]}</p><p class="unit">${a[2]}</p><p class="team">${a[3]}</p><p class="why">${a[4]}</p></div></div></section>`).join(""));
+$("rank").innerHTML=R.map(r=>`<li><b>${r[0]}</b><span class="bar" style="width:${r[1]/R[0][1]*100}%">${r[1].toLocaleString("en-US")}</span><span class="rec">${r[2]}</span></li>`).join("");
+const C=["#5d150d","#6d1b10","#7d2213","#8c2a17"];let c="";
+for(let y=0;y<4;y++)for(let x=0;x<30;x++){const X=x*42+(y%2)*21-10+(x*7%5),Y=430+y*40+(x*11+y*5)%9,up=(x*13+y*7)%6==0;
+c+=`<g fill="${C[y]}"><circle cx="${X}" cy="${Y}" r="12"/><path d="M${X-20} ${Y+48}c0-46 40-46 40 0z"/>${up?`<path d="M${X-15} ${Y+22}L${X-22} ${Y-18}M${X+15} ${Y+22}L${X+22} ${Y-18}" stroke="${C[y]}" stroke-width="8" stroke-linecap="round"/>`:""}</g>`}
+$("crowd").innerHTML=c;
+$("planks").innerHTML=Array.from({length:31},(_,i)=>`<path d="M${600+(i-15)*46} 606L${600+(i-15)*84} 760"/>`).join("");
+const pc=["#ffc93c","#fff6ea","#e8642f","#4f9be0"];
+$("conf").innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${(i*37)%100}%;background:${pc[i%4]};--d:${3+(i*7%20)/10}s;--w:${.3+(i*13%30)/10}s;--x:${(i*29%120)-60}px"></i>`).join("");
+const deck=$("deck"),S=[...deck.children],calm=matchMedia("(prefers-reduced-motion:reduce)").matches,root=document.documentElement;
+let cur=-1,run=0;
+// 音效：全部用 Web Audio 現場合成；瀏覽器規定要先點一下才能出聲
+let ac=null,out=null,bus=null,loud=true;
+try{loud=localStorage.getItem("tpbl-sound")!=="off"}catch{}
+const wake=()=>{if(!loud)return;const X=window.AudioContext||window.webkitAudioContext;if(!X)return;
+if(!ac){ac=new X();out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=8;const g=ac.createGain();g.gain.value=1.1;out.connect(g).connect(ac.destination)}
+if(ac.state!=="running")ac.resume()?.catch?.(()=>{})};
+const hush=()=>{if(!bus)return;const b=bus,n=ac.currentTime;bus=null;b.gain.setValueAtTime(1,n);b.gain.linearRampToValueAtTime(0,n+.08);setTimeout(()=>b.disconnect(),200)};
+const env=(at,dur,vol,att)=>{const g=ac.createGain(),n=ac.currentTime+at;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+att);g.gain.exponentialRampToValueAtTime(.0005,n+dur);g.connect(bus);return[g,n]};
+// 音高 f 滑到 to
+const tone=(f,at,dur,{type="sine",vol=.3,to=f,att=.008}={})=>{const[g,n]=env(at,dur,vol,att),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+dur);o.connect(g);o.start(n);o.stop(n+dur+.02)};
+let hiss=null;
+const noise=(at,dur,{f=1000,to=f,q=1,type="bandpass",vol=.3,att=.01}={})=>{const[g,n]=env(at,dur,vol,att);
+if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+const s=ac.createBufferSource(),w=ac.createBiquadFilter();s.buffer=hiss;s.loop=true;w.type=type;w.Q.value=q;w.frequency.setValueAtTime(f,n);w.frequency.exponentialRampToValueAtTime(to,n+dur);s.connect(w).connect(g);s.start(n);s.stop(n+dur+.02)};
+const brass=(f,at,dur,vol=.16)=>{tone(f,at,dur,{type:"sawtooth",vol,att:.03});tone(f*1.004,at,dur,{type:"triangle",vol,att:.03})};
+const cheer=(at,dur,vol)=>{noise(at,dur,{f:900,to:1300,q:.7,vol,att:.35});noise(at,dur,{f:2200,to:1800,q:.8,vol:vol*.5,att:.5});
+for(let i=0;i<4;i++)tone(1500+i*170,at+.3+i*.33,.4,{to:2300+i*120,vol:.035,att:.1})};
+const bounce=(at,v=.5)=>tone(170,at,.16,{to:62,vol:v});
+const SFX={
+rain:t=>{noise(t,2.4,{f:5200,q:.5,vol:.16,att:.3});[392,370,349].forEach((f,i)=>brass(f,t+i*.32,.3));brass(330,t+.96,1.1);tone(70,t+1.5,1,{to:40,vol:.4})},
+lotus:t=>{[220,440,663,1190].forEach((f,i)=>tone(f,t,3-i*.5,{vol:.26/(i+1)}))},
+mug:t=>{for(let k=0;k<2;k++)for(let i=0;i<4;i++)tone(1950,t+k*.6+i*.1,.07,{type:"square",vol:.22});noise(t+1.3,.6,{f:700,to:2600,q:5,vol:.3,att:.2})},
+talk:t=>{tone(420,t,.13,{to:820,vol:.4});tone(560,t+.25,.13,{to:1050,vol:.4});[784,1047].forEach((f,i)=>tone(f,t+.6+i*.12,.6,{vol:.25}))},
+gate:t=>{[0,.24,.48].forEach(d=>{tone(120,t+d,.2,{to:55,vol:.6});[311,523,847].forEach(f=>tone(f,t+d,.32,{type:"square",vol:.06}));noise(t+d,.18,{f:1800,q:1,vol:.4})});for(let i=0;i<12;i++)noise(t+.95+i*.05,.05,{f:2600,q:3,vol:.3});tone(85,t+1.6,.4,{to:40,vol:.7})},
+wing:t=>{for(let i=0;i<6;i++)noise(t+i*.11,.09,{f:900,to:500,q:1.5,vol:.45});tone(1300,t+.65,1.3,{to:170,vol:.25});bounce(t+1.95,.6)},
+magnet:t=>{tone(180,t,.55,{type:"triangle",to:1400,vol:.3});noise(t+.55,.07,{f:3000,vol:.5});[784,988,1175,1568].forEach((f,i)=>tone(f,t+.62+i*.08,.6,{vol:.22}))},
+swap:t=>{noise(t,.06,{f:3500,vol:.5});noise(t+.12,.08,{f:2200,vol:.5});[2093,2637,3136].forEach(f=>tone(f,t+.22,1.3,{vol:.14}))},
+ring:t=>{[1047,1319,1568,2093,2637,3136].forEach((f,i)=>tone(f,t+i*.07,.9,{vol:.16}))},
+fire:t=>{noise(t,1.3,{f:200,to:1700,q:.7,vol:.7,att:.3});for(let i=0;i<14;i++)noise(t+.4+(i*37%100)/70,.025,{f:3200+i*90,q:3,vol:.4});[262,392,523].forEach((f,i)=>brass(f,t+.3+i*.12,.8,.12))},
+fin:t=>{[[392,0,.16],[392,.18,.16],[392,.36,.16],[523,.54,.55],[466,1.1,.2],[523,1.32,1.5]].forEach(([f,d,l])=>{brass(f,t+d,l,.15);brass(f*1.26,t+d,l,.09);brass(f*1.5,t+d,l,.09)});cheer(t+.4,4,.42)},
+table:t=>{[233,247,311].forEach(f=>tone(f,t,.9,{type:"sawtooth",vol:.12,att:.02}));cheer(t+.5,1.8,.2)}};
+const sound=(i,tap)=>{if(!ac||!loud)return;hush();bus=ac.createGain();bus.connect(out);
+const s=S[i],k=s.id==="fin"?"fin":s.matches(".table")?"table":s.querySelector(".flag svg")?.classList[0];
+if(!k){bounce(.02);bounce(.32,.35);bounce(.52,.2);return}
+if(k==="table"){SFX.table(.1);return}
+if(!tap){SFX[k](.05);return}
+noise(0,.36,{f:2200,to:300,q:.8,vol:.35,att:.06});tone(110,.34,.3,{to:42,vol:.7});
+if(k==="fin")for(let j=0;j<24;j++)noise(.1+j*.037,.05,{f:240,q:1,type:"lowpass",vol:.25+j*.02});
+else for(let j=0;j<11;j++)tone(900+j*45,.15+j*j*.007,.03,{type:"square",vol:.07});
+SFX[k](1)};
+// 背景音樂：四小節循環（Am F C G），一次排 LOOK 秒，頁數越後面層次越多
+const LOOK=.35,BEAT=60/104/4,ROOT=[110,87.31,130.81,98],CH=[[220,261.6,329.6],[220,261.6,349.2],[196,261.6,329.6],[196,246.9,293.7]],RIFF=[0,-1,2,-1,1,-1,2,0,-1,2,-1,1,2,-1,1,-1];
+let mus=null,step=0,when=0,tick=0;
+const LV=.5,duck=(v,hold)=>{if(!mus)return;const g=mus.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(v,n,.05);g.setTargetAtTime(LV,n+hold,.5)};
+const beat=(n,at)=>{const q=n%16,b=(n>>4)%4,lv=cur>=10?3:cur>=5?2:1;
+if(q===0||q===6||q===8)tone(130,at,.2,{to:45,vol:.55});
+if(q===4||q===12){noise(at,.13,{f:1500,q:.8,vol:.4});noise(at+.012,.1,{f:2300,q:1,vol:.25})}
+if(q%2===0)noise(at,.035,{f:8000,q:.8,vol:q%4===2?.14:.07});
+if([0,3,6,8,11,14].includes(q))tone(ROOT[b],at,.2,{type:"triangle",vol:.4});
+if(lv>1&&(q===2||q===10||q===13))CH[b].forEach(f=>{tone(f*2,at,.16,{type:"square",vol:.055});tone(f,at,.18,{type:"sawtooth",vol:.1})});
+if(lv>2&&RIFF[q]>=0)tone(CH[b][RIFF[q]]*4,at,.18,{type:"triangle",vol:.22});
+if(b===3&&q>11)noise(at,.07,{f:420+q*40,q:1.2,vol:.4})};
+const pump=()=>{if(!mus||ac.state!=="running")return;if(when<ac.currentTime)when=ac.currentTime+.05;const keep=bus;bus=mus;while(when<ac.currentTime+LOOK){beat(step++,when-ac.currentTime);when+=BEAT}bus=keep};
+const play=()=>{if(!ac||!loud||mus)return;mus=ac.createGain();mus.gain.value=LV;mus.connect(ac.destination);step=0;when=0;tick=setInterval(pump,90);pump()};
+const mute=()=>{hush();if(!mus)return;clearInterval(tick);const m=mus,n=ac.currentTime;mus=null;m.gain.cancelScheduledValues(n);m.gain.setTargetAtTime(0,n,.04);setTimeout(()=>m.disconnect(),400)};
+
+// 數字從 0 跳到定位；換頁時立刻還原成正確數字
+const nums=S.map(s=>{const n=s.querySelector(".num");return n&&{n,v:n.textContent}});
+const count=i=>{const me=++run;nums.forEach(x=>x&&(x.n.textContent=x.v));const x=nums[i];if(!x||calm||root.classList.contains("stop"))return;
+const [head,...tail]=x.v.split("-"),end=+head.replace(/,/g,""),d=head.includes(".")?1:0,post=tail.length?"-"+tail[0]:"";let t0;
+const f=t=>{if(me!==run)return;t0??=t;const k=Math.min((t-t0)/1000,1);x.n.textContent=k<1?(end*(1-(1-k)**3)).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})+post:x.v;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const show=(i,tap)=>{if(i===cur)return;cur=i;S.forEach((s,j)=>{s.classList.toggle("live",j===i);s.classList.toggle("tap",j===i&&tap)});
+document.body.classList.toggle("party",S[i].id==="fin");$("at").textContent=`${i+1} / ${S.length}`;$("prev").disabled=i===0;$("next").textContent=i===S.length-1?"從頭看":"下一頁";count(i);sound(i,tap);if(tap||mus){play();if(S[i].id==="fin")duck(.0001,tap?5:4);else if(i&&i<S.length-1)duck(.16,tap?3:2)}};
+const go=i=>{if(i<0||i>=S.length)return;wake();S[i].scrollTop=0;show(i,true);deck.scrollTo({left:i*deck.clientWidth,behavior:"instant"})};
+$("next").onclick=()=>go(cur===S.length-1?0:cur+1);$("prev").onclick=()=>go(cur-1);
+deck.onclick=()=>{if(String(getSelection()))return;go(cur+1)};
+addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="PageDown"||(e.key===" "&&e.target===document.body)){e.preventDefault();go(cur+1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}});
+let t;deck.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>show(Math.round(deck.scrollLeft/deck.clientWidth),false),70)},{passive:true});
+addEventListener("resize",()=>deck.scrollTo({left:cur*deck.clientWidth,behavior:"instant"}));
+const flip=(b,off,a,z)=>{b.classList.toggle("is-off",off);b.setAttribute("aria-label",off?z:a)};
+$("mo").onclick=()=>flip($("mo"),root.classList.toggle("stop"),"暫停動畫","播放動畫");
+const au=()=>flip($("au"),!loud,"關掉聲音","打開聲音");au();
+$("au").onclick=()=>{loud=!loud;try{localStorage.setItem("tpbl-sound",loud?"on":"off")}catch{}au();if(loud){wake();play();sound(cur,false);duck(.16,2)}else mute()};
+for(const e of["touchend","click","keydown"])addEventListener(e,wake,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)ac?.suspend();else wake()});
+show(0,false);
+}</script></body></html>
